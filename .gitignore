@@ -1,0 +1,5 @@
+*.pdf
+fonts/*
+!fonts/README.md
+*.log
+.DS_Store

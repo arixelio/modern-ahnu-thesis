@@ -1,0 +1,19 @@
+{
+  "$schema": "../presets/schema.json",
+  "schema-version": 1,
+  "name": "My Master Layout",
+  "extends": "master",
+  "layout": {
+    "margin": {
+      "left": "3.2cm"
+    },
+    "body-line-height": "22pt",
+    "outline-line-height": "22pt",
+    "paragraph-gap": "2pt",
+    "chapter-size": "18pt",
+    "chapter-align": "center"
+  },
+  "notes": [
+    "Demonstration parameters only; these do not represent official university requirements."
+  ]
+}

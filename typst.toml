@@ -1,0 +1,11 @@
+[package]
+name = "modern-ahnu-thesis"
+version = "0.6.0"
+entrypoint = "template/thesis.typ"
+authors = ["modern-ahnu-thesis contributors"]
+license = "GPL-3.0-or-later"
+description = "安徽师范大学全校学士与学术硕士论文通用基础模板"
+
+[template]
+path = "."
+entrypoint = "main.typ"

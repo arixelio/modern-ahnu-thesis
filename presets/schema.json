@@ -1,0 +1,461 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "modern-ahnu-thesis preset",
+  "type": "object",
+  "required": [
+    "name",
+    "layout"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema-version": {
+      "type": "integer",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "degree": {
+      "type": "string",
+      "enum": [
+        "bachelor",
+        "master"
+      ]
+    },
+    "extends": {
+      "type": "string",
+      "minLength": 1
+    },
+    "layout": {
+      "$ref": "#/$defs/layout"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "length": {
+      "type": "string",
+      "pattern": "^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)(pt|mm|cm|in|em)$",
+      "x-typst": "length"
+    },
+    "margin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "top": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "bottom": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "left": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "right": {
+          "$ref": "#/$defs/absolute-length"
+        }
+      }
+    },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "document-label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "margin": {
+          "$ref": "#/$defs/margin"
+        },
+        "body-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "body-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "title-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "chapter-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chapter-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "chapter-weight": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "section-weight": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caption-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "caption-weight": {
+          "type": "string",
+          "minLength": 1
+        },
+        "table-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "figure-caption-position": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "x-typst": "alignment"
+        },
+        "table-caption-position": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "x-typst": "alignment"
+        },
+        "heading-style": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "numeric",
+            "chinese"
+          ]
+        },
+        "object-numbering": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "chapter",
+            "continuous"
+          ]
+        },
+        "outline-depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "include-forms": {
+          "type": "boolean"
+        },
+        "include-symbols": {
+          "type": "boolean"
+        },
+        "bibliography-style": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paper": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fonts": {
+          "$ref": "#/$defs/fonts"
+        },
+        "preview-fonts": {
+          "$ref": "#/$defs/fonts"
+        },
+        "body-justify": {
+          "type": "boolean"
+        },
+        "first-line-indent": {
+          "$ref": "#/$defs/length"
+        },
+        "paragraph-gap": {
+          "$ref": "#/$defs/length"
+        },
+        "outline-title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outline-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "outline-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "outline-gap": {
+          "$ref": "#/$defs/length"
+        },
+        "outline-title-align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "x-typst": "alignment"
+        },
+        "chapter-align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "x-typst": "alignment"
+        },
+        "section-align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "x-typst": "alignment"
+        },
+        "chapter-above": {
+          "$ref": "#/$defs/length"
+        },
+        "chapter-below": {
+          "$ref": "#/$defs/length"
+        },
+        "section-above": {
+          "$ref": "#/$defs/length"
+        },
+        "section-below": {
+          "$ref": "#/$defs/length"
+        },
+        "figure-gap": {
+          "$ref": "#/$defs/length"
+        },
+        "figure-above": {
+          "$ref": "#/$defs/length"
+        },
+        "figure-below": {
+          "$ref": "#/$defs/length"
+        },
+        "equation-above": {
+          "$ref": "#/$defs/length"
+        },
+        "equation-below": {
+          "$ref": "#/$defs/length"
+        },
+        "bibliography-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "footer-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "footer-align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "x-typst": "alignment"
+        },
+        "front-numbering": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body-numbering": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cover-school-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "cover-degree-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "cover-title-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "title-en-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "table-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "chapter-new-page": {
+          "type": "boolean"
+        },
+        "show-statement-placeholder": {
+          "type": "boolean"
+        },
+        "cover-title-en-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "summary-paper": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary-margin": {
+          "$ref": "#/$defs/margin"
+        },
+        "summary-title-size": {
+          "$ref": "#/$defs/absolute-length"
+        }
+      }
+    },
+    "absolute-length": {
+      "type": "string",
+      "pattern": "^([0-9]+(\\.[0-9]+)?|\\.[0-9]+)(pt|mm|cm|in)$",
+      "x-typst": "length"
+    }
+  },
+  "x-required-layout": {
+    "bachelor": [
+      "document-label",
+      "margin",
+      "body-font",
+      "body-size",
+      "body-line-height",
+      "title-size",
+      "chapter-font",
+      "chapter-size",
+      "chapter-weight",
+      "section-font",
+      "section-size",
+      "section-weight",
+      "caption-font",
+      "caption-size",
+      "caption-weight",
+      "table-size",
+      "figure-caption-position",
+      "table-caption-position",
+      "heading-style",
+      "object-numbering",
+      "outline-depth",
+      "include-forms",
+      "include-symbols",
+      "bibliography-style",
+      "paper",
+      "fonts",
+      "preview-fonts",
+      "body-justify",
+      "first-line-indent",
+      "paragraph-gap",
+      "outline-title",
+      "outline-size",
+      "outline-line-height",
+      "outline-gap",
+      "outline-title-align",
+      "chapter-align",
+      "section-align",
+      "chapter-above",
+      "chapter-below",
+      "section-above",
+      "section-below",
+      "figure-gap",
+      "figure-above",
+      "figure-below",
+      "equation-above",
+      "equation-below",
+      "bibliography-size",
+      "footer-size",
+      "footer-align",
+      "front-numbering",
+      "body-numbering",
+      "cover-school-size",
+      "cover-degree-size",
+      "cover-title-size",
+      "title-en-size"
+    ],
+    "master": [
+      "document-label",
+      "margin",
+      "body-font",
+      "body-size",
+      "body-line-height",
+      "table-line-height",
+      "chapter-font",
+      "chapter-size",
+      "chapter-weight",
+      "section-font",
+      "section-size",
+      "section-weight",
+      "caption-font",
+      "caption-size",
+      "caption-weight",
+      "table-size",
+      "figure-caption-position",
+      "table-caption-position",
+      "heading-style",
+      "outline-depth",
+      "object-numbering",
+      "chapter-new-page",
+      "show-statement-placeholder",
+      "front-numbering",
+      "bibliography-style",
+      "paper",
+      "fonts",
+      "preview-fonts",
+      "body-justify",
+      "first-line-indent",
+      "paragraph-gap",
+      "outline-title",
+      "outline-size",
+      "outline-line-height",
+      "outline-gap",
+      "outline-title-align",
+      "chapter-align",
+      "section-align",
+      "chapter-above",
+      "chapter-below",
+      "section-above",
+      "section-below",
+      "figure-gap",
+      "figure-above",
+      "figure-below",
+      "equation-above",
+      "equation-below",
+      "bibliography-size",
+      "footer-size",
+      "footer-align",
+      "body-numbering",
+      "cover-school-size",
+      "cover-degree-size",
+      "cover-title-size",
+      "title-en-size",
+      "title-size",
+      "cover-title-en-size",
+      "summary-paper",
+      "summary-margin",
+      "summary-title-size",
+      "include-symbols"
+    ]
+  }
+}

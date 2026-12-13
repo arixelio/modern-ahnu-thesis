@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="290" viewBox="0 0 680 290">
+<rect width="680" height="290" fill="white"/>
+<g font-family="sans-serif" font-size="12" fill="black">
+<text x="35" y="20">(a) Growth curves (synthetic)</text>
+<text x="425" y="20">(b) Final OD (mean +/- SD)</text>
+<line x1="45" y1="235" x2="365" y2="235" stroke="black" stroke-width="1"/>
+<line x1="45" y1="35" x2="45" y2="235" stroke="black" stroke-width="1"/>
+<line x1="41" y1="235" x2="45" y2="235" stroke="black" stroke-width="1"/>
+<text x="15" y="239">0.0</text>
+<line x1="41" y1="205" x2="45" y2="205" stroke="black" stroke-width="1"/>
+<text x="15" y="209">0.2</text>
+<line x1="41" y1="175" x2="45" y2="175" stroke="black" stroke-width="1"/>
+<text x="15" y="179">0.4</text>
+<line x1="41" y1="145" x2="45" y2="145" stroke="black" stroke-width="1"/>
+<text x="15" y="149">0.6</text>
+<line x1="41" y1="115" x2="45" y2="115" stroke="black" stroke-width="1"/>
+<text x="15" y="119">0.8</text>
+<line x1="41" y1="85" x2="45" y2="85" stroke="black" stroke-width="1"/>
+<text x="15" y="89">1.0</text>
+<line x1="41" y1="55" x2="45" y2="55" stroke="black" stroke-width="1"/>
+<text x="15" y="59">1.2</text>
+<line x1="440" y1="235" x2="650" y2="235" stroke="black" stroke-width="1"/>
+<line x1="440" y1="35" x2="440" y2="235" stroke="black" stroke-width="1"/>
+<line x1="436" y1="235" x2="440" y2="235" stroke="black" stroke-width="1"/>
+<text x="410" y="239">0.0</text>
+<line x1="436" y1="205" x2="440" y2="205" stroke="black" stroke-width="1"/>
+<text x="410" y="209">0.2</text>
+<line x1="436" y1="175" x2="440" y2="175" stroke="black" stroke-width="1"/>
+<text x="410" y="179">0.4</text>
+<line x1="436" y1="145" x2="440" y2="145" stroke="black" stroke-width="1"/>
+<text x="410" y="149">0.6</text>
+<line x1="436" y1="115" x2="440" y2="115" stroke="black" stroke-width="1"/>
+<text x="410" y="119">0.8</text>
+<line x1="436" y1="85" x2="440" y2="85" stroke="black" stroke-width="1"/>
+<text x="410" y="89">1.0</text>
+<line x1="436" y1="55" x2="440" y2="55" stroke="black" stroke-width="1"/>
+<text x="410" y="59">1.2</text>
+<polyline points="45.0,227.5 98.33333333333333,224.5 151.66666666666666,215.5 205.0,196.0 258.3333333333333,175.0 311.6666666666667,161.5 365.0,157.0" fill="none" stroke="#222222" stroke-width="2"/>
+<circle cx="45.0" cy="227.5" r="3" fill="#222222"/>
+<circle cx="98.33333333333333" cy="224.5" r="3" fill="#222222"/>
+<circle cx="151.66666666666666" cy="215.5" r="3" fill="#222222"/>
+<circle cx="205.0" cy="196.0" r="3" fill="#222222"/>
+<circle cx="258.3333333333333" cy="175.0" r="3" fill="#222222"/>
+<circle cx="311.6666666666667" cy="161.5" r="3" fill="#222222"/>
+<circle cx="365.0" cy="157.0" r="3" fill="#222222"/>
+<rect x="456" y="157.0" width="28" height="78.0" fill="#222222"/>
+<line x1="470" y1="156.4" x2="470" y2="157.6" stroke="black" stroke-width="1"/>
+<line x1="464" y1="156.4" x2="476" y2="156.4" stroke="black" stroke-width="1"/>
+<line x1="464" y1="157.6" x2="476" y2="157.6" stroke="black" stroke-width="1"/>
+<text x="466" y="255">A</text>
+<line x1="65" y1="55" x2="85" y2="55" stroke="#222222" stroke-width="2"/>
+<text x="90" y="59">A</text>
+<polyline points="45.0,227.5 98.33333333333333,221.5 151.66666666666666,200.5 205.0,157.0 258.3333333333333,118.0 311.6666666666667,91.0 365.0,82.0" fill="none" stroke="#225e9b" stroke-width="2"/>
+<circle cx="45.0" cy="227.5" r="3" fill="#225e9b"/>
+<circle cx="98.33333333333333" cy="221.5" r="3" fill="#225e9b"/>
+<circle cx="151.66666666666666" cy="200.5" r="3" fill="#225e9b"/>
+<circle cx="205.0" cy="157.0" r="3" fill="#225e9b"/>
+<circle cx="258.3333333333333" cy="118.0" r="3" fill="#225e9b"/>
+<circle cx="311.6666666666667" cy="91.0" r="3" fill="#225e9b"/>
+<circle cx="365.0" cy="82.0" r="3" fill="#225e9b"/>
+<rect x="526" y="82.0" width="28" height="153.0" fill="#225e9b"/>
+<line x1="540" y1="81.4" x2="540" y2="82.6" stroke="black" stroke-width="1"/>
+<line x1="534" y1="81.4" x2="546" y2="81.4" stroke="black" stroke-width="1"/>
+<line x1="534" y1="82.6" x2="546" y2="82.6" stroke="black" stroke-width="1"/>
+<text x="536" y="255">B</text>
+<line x1="160" y1="55" x2="180" y2="55" stroke="#225e9b" stroke-width="2"/>
+<text x="185" y="59">B</text>
+<polyline points="45.0,227.5 98.33333333333333,223.0 151.66666666666666,209.5 205.0,182.5 258.3333333333333,154.0 311.6666666666667,137.5 365.0,131.5" fill="none" stroke="#a44d19" stroke-width="2"/>
+<circle cx="45.0" cy="227.5" r="3" fill="#a44d19"/>
+<circle cx="98.33333333333333" cy="223.0" r="3" fill="#a44d19"/>
+<circle cx="151.66666666666666" cy="209.5" r="3" fill="#a44d19"/>
+<circle cx="205.0" cy="182.5" r="3" fill="#a44d19"/>
+<circle cx="258.3333333333333" cy="154.0" r="3" fill="#a44d19"/>
+<circle cx="311.6666666666667" cy="137.5" r="3" fill="#a44d19"/>
+<circle cx="365.0" cy="131.5" r="3" fill="#a44d19"/>
+<rect x="596" y="131.5" width="28" height="103.5" fill="#a44d19"/>
+<line x1="610" y1="130.9" x2="610" y2="132.1" stroke="black" stroke-width="1"/>
+<line x1="604" y1="130.9" x2="616" y2="130.9" stroke="black" stroke-width="1"/>
+<line x1="604" y1="132.1" x2="616" y2="132.1" stroke="black" stroke-width="1"/>
+<text x="606" y="255">C</text>
+<line x1="255" y1="55" x2="275" y2="55" stroke="#a44d19" stroke-width="2"/>
+<text x="280" y="59">C</text>
+<line x1="45.0" y1="235" x2="45.0" y2="239" stroke="black" stroke-width="1"/>
+<text x="40.0" y="255">0</text>
+<line x1="98.33333333333333" y1="235" x2="98.33333333333333" y2="239" stroke="black" stroke-width="1"/>
+<text x="93.33333333333333" y="255">2</text>
+<line x1="151.66666666666666" y1="235" x2="151.66666666666666" y2="239" stroke="black" stroke-width="1"/>
+<text x="146.66666666666666" y="255">4</text>
+<line x1="205.0" y1="235" x2="205.0" y2="239" stroke="black" stroke-width="1"/>
+<text x="200.0" y="255">6</text>
+<line x1="258.3333333333333" y1="235" x2="258.3333333333333" y2="239" stroke="black" stroke-width="1"/>
+<text x="253.33333333333331" y="255">8</text>
+<line x1="311.6666666666667" y1="235" x2="311.6666666666667" y2="239" stroke="black" stroke-width="1"/>
+<text x="306.6666666666667" y="255">10</text>
+<line x1="365.0" y1="235" x2="365.0" y2="239" stroke="black" stroke-width="1"/>
+<text x="360.0" y="255">12</text>
+<text x="170" y="278">Time (h)</text>
+<text x="505" y="278">Condition</text>
+<text x="3" y="18">OD600</text>
+</g></svg>
