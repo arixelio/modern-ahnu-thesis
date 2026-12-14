@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #import "config.typ": config
-#import "template/thesis.typ": thesis, summary
+#import "template/thesis.typ": thesis, summary, journal
 #import "content/abstracts.typ": abstracts
 
-#if config.output == "summary" {
+#if config.kind == "journal" {
+  journal(config, ..abstracts,
+    references: bibliography("references.bib", title: [参考文献：], style: config.bibliography-style),
+    include "content/body.typ",
+  )
+} else if config.output == "summary" {
   summary(config, include "content/summary.typ")
 } else {
   thesis(config,

@@ -2,7 +2,7 @@
 # JSON预设
 
 JSON文件是排版参数的唯一默认数据源；模板中不再维护另一份Typst预设字典。
-内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json。
+内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json、journal.json。
 其中[2024硕士样本预设](master-2024.md)继承master，作为历史实物版式选项，不代表官方现行格式。
 
 ## 格式
@@ -11,7 +11,8 @@ JSON文件是排版参数的唯一默认数据源；模板中不再维护另一�
 | --- | --- |
 | name | 必填、非空名称，构建时显示 |
 | layout | 必填排版参数对象；继承时可以为空对象 |
-| degree | bachelor/master；根预设必需，子预设可继承 |
+| kind | thesis/journal，默认thesis；子预设可继承 |
+| degree | 学位论文的bachelor/master；期刊预设不设置degree |
 | extends | 可选父预设ID或项目根目录起算的JSON路径 |
 | schema-version | 可选，当前支持1 |
 | sources / notes | 可选字符串数组，记录依据与未决项；继承时累积 |
@@ -27,7 +28,7 @@ preset为bachelor等ID时读取 `/presets/ID.json`；以.json结尾时按项目�
 例如 `docs/custom-preset.json` 或 `/presets/my.json`。
 extends采用相同规则，**不是相对于子文件的路径**。常用写法是 `"extends": "master"`。
 
-父子必须属于同一学位，循环引用或超过16层的继承会报错。
+父子必须属于同一文档类别；学位论文还必须属于同一学位，循环引用或超过16层的继承会报错。
 对象递归合并，标量和数组整体替换；来源和说明额外累积。
 最后应用config.typ中的layout覆盖，原生Typst尺寸和JSON尺寸字符串均可使用。
 学院、专业、作者、授予学位类别属于个人信息，不允许写入layout，以免预设悄悄替换身份字段。
@@ -82,3 +83,6 @@ outline-gap是目录条目之间的额外距离，默认0pt；正文与目录行
 
 封面结构、页面顺序等仍由Typst渲染器负责，JSON负责已暴露的参数；特殊学院结构需要补充渲染逻辑。
 修改内置“标准”参数前，应记录官方来源、年份和适用范围。旧规范、用户偏好和待核实值不可混写为官方确认值。
+
+`journal` 为独立文档类别，默认输出article，采用自定义纸型、双栏和文末英文摘要；新增参数见[期刊说明](journal.md)。
+统一配置的 `output: auto` 按预设选择thesis/article；summary只适用于硕士。

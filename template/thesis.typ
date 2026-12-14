@@ -2,6 +2,7 @@
 // Public entrypoint: manuscript files need not depend on internal modules.
 #import "bachelor.typ": bachelor-thesis
 #import "master.typ": master-thesis, master-summary
+#import "journal.typ": journal, journal-figure
 #import "common.typ" as common
 #let appendix = common.appendix
 #let three-line-table = common.three-line-table

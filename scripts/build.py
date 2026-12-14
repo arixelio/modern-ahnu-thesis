@@ -20,7 +20,7 @@ def main():
     parser.add_argument("--list-presets", action="store_true", help="List built-in JSON presets")
     parser.add_argument("--heading-style", choices=("numeric", "chinese", "chapter-chinese"))
     parser.add_argument("--degree", choices=("bachelor", "master"), help="Override the degree in config.typ")
-    parser.add_argument("--output", choices=("thesis", "summary"), help="Full thesis or master's B5 summary")
+    parser.add_argument("--output", choices=("thesis", "summary", "article"), help="Full thesis, master's B5 summary, or journal article")
     parser.add_argument("--edition", choices=("final", "review"))
     parser.add_argument("--out", type=Path, help="Output PDF path; defaults to a new task directory under /tmp")
     args = parser.parse_args()
@@ -53,7 +53,7 @@ def main():
 
     try:
         expression = """{ import "/config.typ": config;
-            (degree: config.degree, preset-name: config.preset-name, edition: config.edition, output: config.output,
+            (kind: config.kind, degree: config.degree, preset-name: config.preset-name, edition: config.edition, output: config.output,
              font-mode: config.font-mode, fonts: config.fonts, preview-fonts: config.preview-fonts) }"""
         settings = json.loads(run(["typst", "eval", expression, "--root", str(ROOT),
             *input_args, *font_args]).stdout)
@@ -63,7 +63,7 @@ def main():
         missing = [name for name in fonts.values() if name.casefold() not in available]
         if missing:
             parser.exit(1, "Missing fonts: " + ", ".join(missing) + ". Add appropriately licensed fonts to fonts/ before building. No PDF was generated.\n")
-        name = f"{settings['degree']}-{settings['edition']}-{settings['output']}.pdf"
+        name = f"{settings['degree'] or settings['kind']}-{settings['edition']}-{settings['output']}.pdf"
         output = (args.out or task / name).resolve()
         if not output.parent.is_dir():
             parser.exit(1, f"Output directory does not exist: {output.parent}\n")
@@ -73,7 +73,8 @@ def main():
         if result.stderr:
             print(result.stderr, file=sys.stderr)
             parser.exit(1, "Compilation produced diagnostics. Review them before using the PDF.\n")
-        print(f"Degree: {settings['degree']} | Preset: {settings['preset-name']} | Edition: {settings['edition']} | Output: {settings['output']}\nMode: {mode}\nPDF: {output}")
+        label = f"Degree: {settings['degree']}" if settings['degree'] else f"Document: {settings['kind']}"
+        print(f"{label} | Preset: {settings['preset-name']} | Edition: {settings['edition']} | Output: {settings['output']}\nMode: {mode}\nPDF: {output}")
     except subprocess.CalledProcessError as error:
         print(error.stderr, file=sys.stderr)
         return 1

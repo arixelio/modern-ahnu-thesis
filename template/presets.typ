@@ -70,11 +70,14 @@
   let raw = decode(json(path), schema, path)
   let parent = if "extends" in raw { load-preset(raw.extends, seen: seen + (path,)) }
     else { (layout: (:), sources: (), notes: ()) }
+  let kind = raw.at("kind", default: parent.at("kind", default: "thesis"))
+  assert("kind" not in parent or parent.kind == kind, message: "Presets cannot inherit across document kinds")
   let degree = raw.at("degree", default: parent.at("degree", default: none))
-  assert(degree in ("bachelor", "master"), message: path + " must specify degree or inherit a degree base")
+  assert(if kind == "journal" { degree == none } else { degree in ("bachelor", "master") },
+    message: path + " must specify a thesis degree, or use kind journal without a degree")
   assert("degree" not in parent or parent.degree == degree, message: "Presets cannot inherit across degrees")
   (
-    name: raw.name, path: path, degree: degree,
+    name: raw.name, path: path, kind: kind, degree: degree,
     layout: merge(parent.layout, raw.layout),
     sources: parent.sources + raw.at("sources", default: ()),
     notes: parent.notes + raw.at("notes", default: ()),

@@ -6,26 +6,32 @@
   let reference = if s.preset == auto { if s.degree == auto { "bachelor" } else { s.degree } } else { s.preset }
   let preset = load-preset(reference)
   let degree = preset.degree
+  let kind = preset.kind
+  let output = if s.output == auto { if kind == "journal" { "article" } else { "thesis" } } else { s.output }
   assert(s.degree == auto or s.degree == degree, message: "degree conflicts with the preset; set degree or preset to auto")
   assert(s.edition in ("final", "review"), message: "edition must be final or review")
-  assert(s.output in ("thesis", "summary"), message: "output must be thesis or summary")
+  assert(if kind == "journal" { output == "article" } else { output in ("thesis", "summary") },
+    message: "Journal presets require article output; thesis presets require thesis or summary")
   assert(s.font-mode in ("preview", "strict"), message: "font-mode must be preview or strict")
   assert(degree != "bachelor" or s.edition == "final", message: "Anonymous review output is not supported for bachelor theses")
-  assert(degree == "master" or s.output == "thesis", message: "The summary output is available for master theses only")
+  assert(output != "summary" or degree == "master", message: "The summary output is available for master theses only")
+  assert(kind != "journal" or s.edition == "final", message: "Journal review output is not implemented")
   let p = merge(preset.layout, decode-layout(s.layout))
-  validate-layout(p, degree)
+  validate-layout(p, if kind == "journal" { "journal" } else { degree })
   let style = if s.heading-style == auto { p.heading-style } else { s.heading-style }
   assert(style in ("numeric", "chinese", "chapter-chinese"), message: "Unknown heading-style")
   let select-fonts(fonts) = {
     let selected = (:)
-    for role in ("latin", "song", "hei", p.body-font, p.chapter-font, p.section-font, p.caption-font) {
+    let roles = (("latin", "song", "hei", p.body-font, p.chapter-font, p.section-font, p.caption-font) +
+      if kind == "journal" { (p.author-font, p.affiliation-font, p.abstract-font) } else { () })
+    for role in roles {
       selected.insert(role, fonts.at(role))
     }
     selected
   }
   (
     ..s, ..p,
-    degree: degree, edition: s.edition, output: s.output, font-mode: s.font-mode,
+    kind: kind, degree: degree, edition: s.edition, output: output, font-mode: s.font-mode,
     preset-name: preset.name, preset-path: preset.path, preset-sources: preset.sources, preset-notes: preset.notes,
     heading-style: style,
     fonts: select-fonts(p.fonts), preview-fonts: select-fonts(p.preview-fonts),

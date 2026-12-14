@@ -1,0 +1,146 @@
+<!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0 -->
+# journal 期刊文章预设
+
+`journal` 根据用户提供的 `test.pdf` 重建期刊文章版式，按用户要求以《安徽师范大学学报》为默认刊名，英文为Journal of Anhui Normal University。
+它是独立的期刊文档类别，不生成学位论文封面、目录或答辩材料；不是期刊官方模板。
+交付内容为可复用模板与占位示例，没有复制原文章的正文、图件、作者信息或二维码，也不提供同文重排稿。
+
+## 使用
+
+在根目录 `config.typ` 设置：
+
+```typst
+preset: "journal",
+degree: auto,
+output: auto,
+```
+
+仍以 `main.typ` 为入口。也可临时选择：
+
+```sh
+python3 scripts/build.py --preset journal
+python3 scripts/build.py --preset journal --out journal.pdf
+```
+
+`output: auto` 对期刊预设选择article，对学位论文预设选择thesis；summary仅适用于硕士。
+期刊预设不接受 `degree: "master"` 等学位覆盖，也未提供匿名送审版本。
+本地构建与网页版均不需要外部Typst包；需使用支持PDF图像和跨栏浮动的Typst 0.15.1或兼容版本。
+
+| 写作位置 | 内容 |
+| --- | --- |
+| `config.typ` 通用字段 | 中文题目、英文题目、作者与英文作者、字体模式 |
+| `config.typ` 的journal字典 | 刊名、卷期、日期、DOI、文章编号、单位、基金、收稿日期、作者简介、责任编辑等 |
+| `content/abstracts.typ` | 所有预设共用的中英文摘要及关键词 |
+| `content/body.typ` 及其章节文件 | 所有预设共用的正文及图表 |
+| 根目录 `references.bib` | 所有预设共用的参考文献，当前仅为虚构语法示例 |
+| `presets/journal.json` | 版式、纸型、字体角色、字号、行距和间距默认值 |
+
+默认预览位于 `docs/previews/journal.pdf`。示例页数随内容变化，不固定为样本的14页。
+切换预设不切换稿件；期刊渲染器将共用的中文摘要放在首页、英文摘要放在文末，并将正文与书目排为双栏。
+普通 `figure(...)` 可直接用于所有预设；需要中英文图题或跨栏图时，可在同一份正文中使用下方辅助函数。
+
+## 版面依据
+
+对照样本的物理页面、字体信息及文本坐标测量：
+
+| 项目 | 样本与实现 |
+| --- | --- |
+| 纸型 | 501.601×724.508pt，约176.95×255.59mm；保留实际裁切尺寸，不套用A4或标准B5 |
+| 栏宽 | 两栏，左右边距10pt，栏间距21pt，每栏约230.3005pt；第二栏从x≈261.3005pt开始 |
+| 正文 | 10.5pt，普通文本固定15.7pt行距，首行缩进2字，两端对齐 |
+| 篇名与作者 | 中文篇名20pt黑体角色；作者14pt仿宋角色；单位10.5pt楷体角色 |
+| 摘要 | 首页中文摘要全宽、左右内缩21pt；文末英文题目15pt加粗，摘要与关键词全宽 |
+| 标题 | 一级14pt黑体角色，二级10.5pt黑体角色；数字分级编号，不强制另起页 |
+| 首页刊头 | 双语刊名、卷期日期、页码；下方双横线 |
+| 续页页眉 | 9pt；奇数页为卷期、作者与短篇名、右侧页码；偶数页为左侧页码、刊名、年月；下方单横线 |
+| 首页底部 | 收稿日期、基金中英文、第一作者简介，8pt，短横线；正文自动为其留空 |
+| 图题 | 中文与英文连续置于图下，9pt、约12pt行距；全文连续编号；支持单栏和跨栏 |
+| 书目 | 接正文连续排版，不另起页；小号“参考文献：”标题；条目9pt、约14.4pt行距及悬挂缩进 |
+| 文末英文信息 | 参考文献之后为全宽英文篇名、作者单位、摘要、关键词及责任编辑；按剩余空间浮动安排 |
+
+原PDF的文字映射含异常空格、标点和希腊字母，不把提取文本原样纳入示例。
+样本未出现正文表格或独立公式，所以示例三线表与原生公式属于可调整的通用功能，不能标为已从样本核实。
+
+## 出版元数据
+
+在 `config.typ` 的journal字典中逐项填写：中文刊名name、英文刊名name-en、卷号volume、期号issue、
+出版年份year、月份month和英文日期date-en。每个字段均附有中文注释。
+期刊日期独立于学位论文的通用date字段；修改出版年月时，应同步更新英文日期。
+
+`journal.first-page` 控制刊物起始页码，必须是正整数；奇偶页眉按实际刊物页码切换。
+`last-page: auto` 在首页引用格式中使用最终页码，也可手填已确定的刊物末页。
+`citation-zh` 与 `citation-en` 默认根据作者、题目、刊名和页码生成；需要期刊指定著录格式时可直接传入内容覆盖。
+
+`authors`、`authors-en` 默认auto，沿用通用作者字段；可改为带上下标、分隔符或多位作者的Typst内容。
+单位也可使用多行内容。较长篇名可填写 `running-title`，多位作者的页眉可填写 `running-author`。
+
+```typst
+journal: (
+  // 保留config.typ已有的其他字段；以下为可修改的示意值。
+  first-page: 17,
+  last-page: auto,
+  authors: [示例作者#super[1]，另一作者#super[2]],
+  authors-en: [EXAMPLE Author#super[1], ANOTHER Author#super[2]],
+  running-author: "示例作者等",
+  running-title: "用于页眉的短篇名",
+),
+```
+
+上面展示局部字段，编辑时应修改现有journal字典中的对应项，完整字段仍以 `config.typ` 为准。
+`qr-image` 默认为none，不绘制二维码；提供项目根目录起算的文件路径后，按原比例放入首页二维码区域。
+模板不生成指向虚构DOI的二维码。发行信息、作者和资助内容均由作者填写，不从学科或预设推断。
+
+## 图表与浮动
+
+```typst
+#import "../template/thesis.typ": journal-figure
+
+#journal-figure(
+  image("../data/my-figure.svg", width: 100%),
+  caption-zh: [中文图题],
+  caption-en: [English caption],
+  wide: true,
+) <fig-example>
+
+正文中使用 @fig-example 自动引用。
+```
+
+`wide: true` 使用页面父级浮动跨两栏；默认在合适页面顶部出现。单栏图默认随正文排版。
+`kind: table` 可用于表格，表题置于表上，英文前缀改为Table；编号仍由Typst自动维护。
+用 `placement: top` 或bottom覆盖浮动方向。不要在外部再包固定宽度block，否则会限制跨栏宽度。
+
+文末英文摘要通过页面父级浮动跨栏，默认 `english-placement: "auto"`，适合在参考文献之后使用剩余空间，空间不足时转至后页。
+也可选择top/bottom固定位置。Typst目前不自动平衡最后一页两栏，因此不能保证英文信息与样本落在同一页、同一纵向坐标。
+首页全宽信息和文末英文信息均是完整浮动块，内容应控制在可用的一页范围内；跨栏图也需能容纳于单页。
+
+## 字体与可调整参数
+
+本机没有样本所用的完整方正字体。默认预览使用Noto Serif CJK SC、Noto Sans CJK SC及Nimbus Roman；
+仿宋、楷体角色暂用Noto衬线近似。字体差异会影响字形、换行和分页，不能宣称逐字一致。
+
+严格模式提供song/hei/fang/kai/latin五个独立角色。方正家族名是待按实际字体核对的候选配置；
+取得完整字体后，应使用 `typst fonts --font-path fonts` 核对内部家族名，再覆盖fonts并选择strict。
+不会从PDF中抽取嵌入子集充当完整字体，也不自动安装字体或其他依赖。
+
+常用新增参数：
+
+- 纸型和栏位：page-width、page-height、margin、column-gutter。
+- 刊头：header-size、header-ascent、header-gap、header-rule-thickness、header-rule-gap、masthead-line-height、masthead-gap、masthead-left-width、masthead-right-width。
+- 首页：metadata-size/line-height、qr-size、citation-indent、front-title-above/below、author-size/below、affiliation-size/below、abstract-inset/line-height/below、front-clearance。
+- 首页底部：show-first-notes、notes-size/line-height/inset/clearance。
+- 书目和图题：bibliography-size/line-height、caption-size/line-height、figure-gap/above/below。
+- 文末：english-title-above/below、english-author-below、english-affiliation-below、english-clearance、english-placement、editor-gap。
+
+参数在config.typ的layout中可局部覆盖，Schema负责类型和单位校验。正文与图表内容仍直接使用Typst编写。
+书目使用内置GB/T 7714—2015数字样式；样本中部分文献附有英文译文，这些译文不会自动生成，须作者自行维护。
+
+## 验证
+
+```sh
+python3 scripts/verify_journal.py
+python3 scripts/verify.py
+```
+
+专项检查覆盖实际纸型、栏起点、15.7pt行距、跨栏图、双语图号和引用、非1起始页码、奇偶页眉、
+首页注释范围、书目到英文摘要的顺序及非法输出拒绝；完整脚本同时回归已有学位论文预设。
+实验工程、PDF与缓存写入打印的 `/tmp/codex-*` 任务目录，只有需要保留的预览写回项目。

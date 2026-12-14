@@ -45,6 +45,13 @@
       "items": {
         "type": "string"
       }
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "thesis",
+        "journal"
+      ]
     }
   },
   "$defs": {
@@ -410,6 +417,142 @@
         },
         "header-rule-thickness": {
           "$ref": "#/$defs/absolute-length"
+        },
+        "page-width": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "page-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "column-gutter": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "header-rule-gap": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "masthead-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "masthead-gap": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "metadata-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "metadata-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "qr-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "citation-indent": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "front-title-above": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "front-title-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "author-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "author-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "affiliation-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "affiliation-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "abstract-inset": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "abstract-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "abstract-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "keyword-gap": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "front-clearance": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "notes-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "notes-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "notes-inset": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "notes-clearance": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "bibliography-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "caption-line-height": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "english-title-above": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "english-title-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "english-author-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "english-affiliation-below": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "english-clearance": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "editor-gap": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "author-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "affiliation-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abstract-font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "show-first-notes": {
+          "type": "boolean"
+        },
+        "english-placement": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "top",
+            "bottom"
+          ]
+        },
+        "journal-columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "header-ascent": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "masthead-left-width": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "masthead-right-width": {
+          "$ref": "#/$defs/absolute-length"
         }
       }
     },
@@ -539,6 +682,85 @@
       "summary-margin",
       "summary-title-size",
       "include-symbols"
+    ],
+    "journal": [
+      "page-width",
+      "page-height",
+      "margin",
+      "journal-columns",
+      "column-gutter",
+      "body-font",
+      "body-size",
+      "body-line-height",
+      "body-justify",
+      "first-line-indent",
+      "paragraph-gap",
+      "fonts",
+      "preview-fonts",
+      "title-size",
+      "title-en-size",
+      "author-font",
+      "author-size",
+      "affiliation-font",
+      "affiliation-size",
+      "abstract-font",
+      "heading-style",
+      "chapter-font",
+      "chapter-size",
+      "chapter-weight",
+      "chapter-above",
+      "chapter-below",
+      "section-font",
+      "section-size",
+      "section-weight",
+      "section-above",
+      "section-below",
+      "caption-font",
+      "caption-size",
+      "caption-weight",
+      "caption-line-height",
+      "figure-gap",
+      "figure-above",
+      "figure-below",
+      "table-size",
+      "table-line-height",
+      "bibliography-style",
+      "bibliography-size",
+      "bibliography-line-height",
+      "header-size",
+      "header-rule-thickness",
+      "header-rule-gap",
+      "header-gap",
+      "masthead-line-height",
+      "masthead-gap",
+      "metadata-size",
+      "metadata-line-height",
+      "qr-size",
+      "citation-indent",
+      "front-title-above",
+      "front-title-below",
+      "author-below",
+      "affiliation-below",
+      "abstract-inset",
+      "abstract-line-height",
+      "abstract-below",
+      "keyword-gap",
+      "front-clearance",
+      "show-first-notes",
+      "notes-size",
+      "notes-line-height",
+      "notes-inset",
+      "notes-clearance",
+      "english-title-above",
+      "english-title-below",
+      "english-author-below",
+      "english-affiliation-below",
+      "english-clearance",
+      "english-placement",
+      "editor-gap",
+      "header-ascent",
+      "masthead-left-width",
+      "masthead-right-width"
     ]
   }
 }

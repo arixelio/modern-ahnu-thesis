@@ -112,7 +112,7 @@ def main():
     project.mkdir(exist_ok=True)
     sources = [ROOT / n for n in ("config.typ", "main.typ", "references.bib", "scripts/build.py",
                                 "assets/branding/ahnu-wordmark-zh.pdf")]
-    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "content").glob("*.typ"))
+    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "content").rglob("*.typ"))
     sources += list((ROOT / "data").glob("*")) + list((ROOT / "presets").glob("*.json"))
     for source in sources:
         target = project / source.relative_to(ROOT)
@@ -468,6 +468,8 @@ def main():
     disabled = ET.fromstring(run(["pdftotext", "-bbox", str(disabled_pdf), "-"]).stdout)
     assert not any(w.tag.endswith("word") and float(w.attrib["yMin"]) < 65 for w in disabled.iter())
     results["chapter_headers_abstracts_contents_chapters_continuations_back_matter_and_disable"] = True
+    journal_result = run(["python3", "scripts/verify_journal.py", "--work-dir", str(work / "journal")])
+    results.update(json.loads(journal_result.stdout))
     (work / "validation.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(results, ensure_ascii=False, indent=2))
     print(f"Verification directory: {work}")
