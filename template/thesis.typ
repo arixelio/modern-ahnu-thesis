@@ -7,12 +7,13 @@
 #let three-line-table = common.three-line-table
 #let unnumbered = common.unnumbered
 
-#let thesis(c, ..args) = {
+#let thesis(c, abbreviations: [], ..args) = {
   assert(c.degree in ("bachelor", "master"), message: "Unknown degree")
   assert(c.output == "thesis", message: "Use the summary interface for the extended abstract")
   assert(c.degree != "bachelor" or c.edition == "final", message: "Anonymous review output is not supported for bachelor theses")
   let render = if c.degree == "master" { master-thesis } else { bachelor-thesis }
-  render(c, ..args)
+  if c.degree == "master" { render(c, abbreviations: abbreviations, ..args) }
+  else { render(c, ..args) }
 }
 
 #let summary(c, body) = {

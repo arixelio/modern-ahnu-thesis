@@ -23,7 +23,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path)
     args = parser.parse_args()
-    for tool in ("typst", "pdftotext", "pdfinfo"):
+    for tool in ("typst", "pdftotext", "pdfinfo", "pdftocairo"):
         if not shutil.which(tool):
             parser.exit(1, f"Missing tool: {tool}. No software was installed.\n")
     work = (args.work_dir or Path(tempfile.mkdtemp(prefix="codex-modern-ahnu-thesis-", dir="/tmp"))).resolve()
@@ -44,7 +44,7 @@ def main():
         return run(["pdfinfo", str(pdf)]).stdout
 
     # Discover starter headings rather than depending on a particular research topic.
-    chapter_files = sorted((ROOT / "thesis/content").glob("[0-9][0-9]-*.typ"))
+    chapter_files = sorted((ROOT / "content").glob("[0-9][0-9]-*.typ"))
     chapter_titles = [re.search(r"^= (.+?)(?: <[^>]+>)?$", source.read_text(), re.M)[1]
                       for source in chapter_files]
     first_title = chapter_titles[0]
@@ -102,7 +102,7 @@ def main():
             assert not re.search(r"^\s*致谢\s*$", body, re.M)
             assert "专业示例专业" in compact(pages[0])
     results["pages_references_lists_and_review_metadata"] = True
-    summary_source = (ROOT / "thesis/content/summary.typ").read_text()
+    summary_source = (ROOT / "content/summary.typ").read_text()
     summary_titles = re.findall(r"^= (.+)$", summary_source, re.M)
     assert summary_titles and all(compact(title) in compact(documents["summary"][0]) for title in summary_titles)
     results["starter_chapters_and_summary_sections"] = True
@@ -110,9 +110,10 @@ def main():
     # Use a minimal project copy for configuration and numbering fixtures; keep all experiments under /tmp.
     project = work / "project"
     project.mkdir(exist_ok=True)
-    sources = [ROOT / n for n in ("config.typ", "main.typ", "thesis/references.bib", "scripts/build.py")]
-    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "thesis/content").glob("*.typ"))
-    sources += list((ROOT / "thesis/data").glob("*")) + list((ROOT / "presets").glob("*.json"))
+    sources = [ROOT / n for n in ("config.typ", "main.typ", "references.bib", "scripts/build.py",
+                                "assets/branding/ahnu-wordmark-zh.pdf")]
+    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "content").glob("*.typ"))
+    sources += list((ROOT / "data").glob("*")) + list((ROOT / "presets").glob("*.json"))
     for source in sources:
         target = project / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -186,6 +187,7 @@ def main():
                 positions.append(float(line.attrib["yMin"]))
     assert len(positions) == len(outline_labels) and all(abs(b - a - 24) < 0.02 for a, b in zip(positions, positions[1:]))
     first_chapter = [line for page in custom_pages for line in page.iter() if line.tag.endswith("line") and
+                     float(line.attrib["yMin"]) > 65 and
                      compact("".join(node.text or "" for node in line.iter() if node.tag.endswith("word"))) == "1" + compact(first_title)]
     assert len(first_chapter) == 1 and float(first_chapter[0].attrib["xMin"]) < 140
     results["custom_json_inheritance_units_deep_merge_and_outline_spacing"] = True
@@ -281,6 +283,191 @@ def main():
     run(["typst", "compile", "--root", str(project), str(empty_source), str(empty_pdf)])
     assert "插图表" not in compact(text(empty_pdf)) and "表格清单" not in compact(text(empty_pdf))
     results["empty_figure_lists_omitted"] = True
+
+    # Historical sample: exercise the actual preset, then the optional materials and long content.
+    for edition, output in (("final", "thesis"), ("review", "thesis"), ("final", "summary")):
+        pdf = work / f"sample-2024-{edition}-{output}.pdf"
+        run(["typst", "compile", "--root", str(ROOT), "--font-path", str(ROOT / "fonts"),
+             "--input", "preset=master-2024", "--input", f"edition={edition}",
+             "--input", f"output={output}", str(ROOT / "main.typ"), str(pdf)])
+        rendered = compact(text(pdf))
+        if output == "summary":
+            assert "498.898 x 708.661" in info(pdf)
+            continue
+        pages = [compact(p) for p in text(pdf).split("\f") if compact(p)]
+        assert "第一章" + compact(first_title) in rendered
+        assert "图4-1" in rendered and "表4-1" in rendered and "式(3-1)" in rendered
+        abbreviations_page = next(i for i, p in enumerate(pages) if p.startswith("缩略词对照表"))
+        body_page = next(i for i, p in enumerate(pages) if p.startswith("第一章" + compact(first_title)))
+        assert abbreviations_page < body_page and pages[abbreviations_page].endswith("IV")
+        assert pages[body_page].endswith("1")
+        assert not any(p.startswith(("致谢", "符号表", "插图表", "表格清单", "学位论文答辩签名页", "声明与授权材料")) for p in pages)
+        assert "缩略词对照表" not in next(p for p in pages if p.startswith("目录"))
+        bbox = ET.fromstring(run(["pdftotext", "-bbox", str(pdf), "-"]).stdout)
+        words = [w for w in bbox.iter() if w.tag.endswith("word")]
+        # Bibliography uses the same centered 18pt chapter title, without a colon.
+        assert "参考文献：" not in rendered
+        bib = next(w for w in words if w.text == "参考文献" and float(w.attrib["yMin"]) > 65
+                   and float(w.attrib["yMax"]) - float(w.attrib["yMin"]) > 17.9)
+        assert abs((float(bib.attrib["xMin"]) + float(bib.attrib["xMax"])) / 2 - 595.276 / 2) < 0.1
+        assert 17.9 < float(bib.attrib["yMax"]) - float(bib.attrib["yMin"]) < 18.1
+        if edition == "review":
+            assert "Author:" not in info(pdf)
+            assert not any(value in rendered for value in ("示例同学", "ShiliTongxue", "2023000000", "示例教师"))
+    results["historical_sample_outputs_structure_numbering_and_bibliography"] = True
+
+    sample_fixture = r'''#import "config.typ": settings
+#import "template/config.typ": resolve-config
+#import "template/thesis.typ": thesis, appendix
+#let c = resolve-config((..settings, preset: "master-2024", degree: auto,
+  title: "长题目换行验证：面向复杂研究场景的论文排版设计及其跨页面一致性验证方法研究",
+  title-en: "A Long English Title for Validating Automatic Line Wrapping and Consistent Layout Across Thesis Pages",
+  author: "PrivateSampleAuthor", author-en: "PrivateSampleEnglish", student-id: "PrivateSampleId",
+  supervisor: "PrivateSampleSupervisor", completion-date: "二〇二四年五月",
+  edition: "EDITION", font-mode: "preview",
+  committee: ((name: "PrivateSampleCommittee", title: "教授", affiliation: "PrivateSampleAffiliation"),),
+  layout: (show-signature-page: true, include-object-lists: true, include-acknowledgements: true,
+    include-symbols: true, abbreviations-outlined: true)))
+#thesis(c,
+  abstract-zh: [#for i in range(55) { [跨页摘要验证。研究目的、方法、结果与结论应保持完整，行距和页码在跨页后仍保持一致。]; parbreak() }],
+  keywords-zh: ("跨页关键词",),
+  abbreviations: table(columns: (1fr, 2fr, 2fr), stroke: none,
+    table.header([缩略词], [英文全称], [中文全称]),
+    ..range(90).map(i => ([ABR#i], [Abbreviation sample #i], [跨页缩略词#i])).flatten()),
+  declaration: [PrivateSampleDeclaration], acknowledgements: [PrivateSampleAcknowledgement],
+  symbols: [SymbolSentinel],
+  references: bibliography("references.bib", title: [参考文献], style: c.bibliography-style),
+  appendices: [#appendix[测试附录][#figure(table(columns: 1, [AppendixCell]), caption: [AppendixCaption]) <app>
+    附录引用：@app。]],
+  [
+    = NumberingOne <sample-chapter>
+    == SectionOne
+    === SubsectionOne
+    CiteBefore #cite(<example-article>) CiteAfter.
+    GroupBefore @example-article @example-book GroupAfter.
+    ProseBefore #cite(<example-article>, form: "prose") ProseAfter.
+    #figure(rect(width: 1cm, height: 1cm), caption: [FigureOne]) <f1>
+    $ a = 1 $ <e1>
+    = NumberingTwo
+    #figure(rect(width: 1cm, height: 1cm), caption: [FigureTwo]) <f2>
+    $ b = 2 $ <e2>
+    跨章引用：@f1，@f2，@e1，@e2。
+    章节引用：@sample-chapter。
+  ])
+'''
+    for edition in ("final", "review"):
+        source = project / f"sample-long-{edition}.typ"
+        source.write_text(sample_fixture.replace("EDITION", edition))
+        pdf = work / f"sample-long-{edition}.pdf"
+        run(["typst", "compile", "--root", str(project), str(source), str(pdf)])
+        rendered = compact(text(pdf))
+        assert "1.1.1SubsectionOne" in rendered and "跨页关键词" in rendered
+        assert "跨章引用：图1-1，图2-1，式(1-1)，式(2-1)。" in rendered
+        assert "章节引用：第一章。" in rendered
+        assert "附录引用：表A1。" in rendered
+        assert "ABR89" in rendered and "SymbolSentinel" in rendered
+        pages = [compact(p) for p in text(pdf).split("\f") if compact(p)]
+        assert sum("跨页摘要验证" in p for p in pages) > 1
+        assert sum("Abbreviationsample" in p for p in pages) > 1
+        contents_page = next(p for p in pages if p.startswith("目录"))
+        assert "缩略词对照表" in contents_page and "SubsectionOne" not in contents_page
+        assert any("缩略词对照表" in compact(line) and line.strip().endswith("VII")
+                   for line in text(pdf).splitlines())
+        figure_list = next(p for p in pages if p.startswith("插图表"))
+        assert "图1-1" in figure_list and "图2-1" in figure_list
+        bbox = ET.fromstring(run(["pdftotext", "-bbox", str(pdf), "-"]).stdout)
+        layout_pages = [node for node in bbox.iter() if node.tag.endswith("page")]
+        words = next([w for w in page.iter() if w.tag.endswith("word")]
+                     for page in layout_pages if any(w.text == "CiteBefore" for w in page.iter()))
+        before = next(i for i, w in enumerate(words) if w.text == "CiteBefore")
+        after = next(w for w in words if w.text == "CiteAfter.")
+        cited = [w for w in words if float(w.attrib["xMin"]) >= float(words[before].attrib["xMax"]) - 0.01
+                 and float(w.attrib["xMax"]) <= float(after.attrib["xMin"]) + 0.01
+                 and abs(float(w.attrib["yMin"]) - float(words[before].attrib["yMin"])) < 10]
+        assert "".join(w.text for w in cited) == "[1]"
+        assert all(float(w.attrib["yMin"]) < float(words[before].attrib["yMin"]) for w in cited)
+        assert all(float(w.attrib["yMax"]) - float(w.attrib["yMin"]) < 11 for w in cited)
+        grouped = compact(text(pdf)).split("GroupBefore", 1)[1].split("GroupAfter", 1)[0]
+        assert grouped in ("[1,2]", "[1-2]", "[1–2]")
+        if edition == "review":
+            assert "PrivateSample" not in rendered + info(pdf)
+        else:
+            assert all(name in rendered for name in ("PrivateSampleCommittee", "PrivateSampleDeclaration", "PrivateSampleAcknowledgement"))
+    results["sample_long_content_optional_materials_lists_superscripts_and_anonymization"] = True
+
+    header_fixture = r'''#import "config.typ": settings
+#import "template/config.typ": resolve-config
+#import "template/thesis.typ": thesis, appendix
+#let c = resolve-config((..settings, preset: "PRESET", degree: auto, edition: "final", font-mode: "preview",
+  layout: (show-chapter-header: ENABLED, include-forms: false,
+    show-signature-page: false, show-statement-placeholder: false)))
+#thesis(c,
+  abstract-zh: [FrontAbstractSentinel #if c.degree == "master" { pagebreak(); [FrontAbstractContinuationSentinel] }],
+  abstract-en: [FrontEnglishSentinel #if c.degree == "master" { pagebreak(); [FrontEnglishContinuationSentinel] }],
+  abbreviations: [FrontAbbreviationSentinel],
+  references: [#pagebreak() #heading(level: 1, numbering: none)[ReferencesSentinel] ReferencesBodySentinel],
+  appendices: [#pagebreak() #appendix[AppendixSentinel][AppendixBodySentinel]],
+  [
+    = HeaderOne
+    BodyOneSentinel
+    == SectionMustNotReplaceHeader
+    SectionBodySentinel
+    #pagebreak()
+    ContinuationSentinel
+    #pagebreak()
+    = HeaderTwo
+    BodyTwoSentinel
+  ])
+'''
+    for preset in ("bachelor", "life-sciences", "master", "master-2024"):
+        source, pdf = project / f"headers-{preset}.typ", work / f"headers-{preset}.pdf"
+        source.write_text(header_fixture.replace("PRESET", preset).replace("ENABLED", "true"))
+        run(["typst", "compile", "--root", str(project), str(source), str(pdf)])
+        root = ET.fromstring(run(["pdftotext", "-bbox", str(pdf), "-"]).stdout)
+        pages = [p for p in root.iter() if p.tag.endswith("page")]
+        page_words = [[w for w in p.iter() if w.tag.endswith("word")] for p in pages]
+
+        def page_of(sentinel):
+            return next(i for i, words in enumerate(page_words) if any(w.text == sentinel for w in words))
+
+        def header_on(i):
+            words = sorted((w for w in page_words[i] if float(w.attrib["yMin"]) < 65),
+                           key=lambda w: float(w.attrib["xMin"]))
+            return compact("".join(w.text or "" for w in words))
+
+        first = page_of("BodyOneSentinel")
+        abstract_start = page_of("FrontAbstractSentinel")
+        assert all(header_on(i) == "" for i in range(abstract_start)), "Header appeared before the abstract"
+        assert header_on(abstract_start) == "摘要"
+        prefix = "第一章" if preset == "master-2024" else "1"
+        second_prefix = "第二章" if preset == "master-2024" else "2"
+        assert header_on(first) == ("摘要" if preset in ("bachelor", "life-sciences") else prefix + "HeaderOne")
+        if preset in ("master", "master-2024"):
+            assert header_on(page_of("FrontAbstractContinuationSentinel")) == "摘要"
+            assert header_on(page_of("FrontEnglishSentinel")) == "Abstract"
+            assert header_on(page_of("FrontEnglishContinuationSentinel")) == "Abstract"
+            toc = next(i for i, words in enumerate(page_words) if any("SectionMustNotReplaceHeader" in (w.text or "") for w in words)
+                       and header_on(i) == "目录")
+            assert toc < first
+        if preset == "master-2024":
+            assert header_on(page_of("FrontAbbreviationSentinel")) == "缩略词对照表"
+        assert header_on(page_of("ContinuationSentinel")) == prefix + "HeaderOne"
+        assert header_on(page_of("BodyTwoSentinel")) == second_prefix + "HeaderTwo"
+        assert header_on(page_of("ReferencesBodySentinel")) == "ReferencesSentinel"
+        assert header_on(page_of("AppendixBodySentinel")) == "附录AAppendixSentinel"
+        header_words = [w for w in page_words[first] if float(w.attrib["yMin"]) < 65]
+        left = min(float(w.attrib["xMin"]) for w in header_words)
+        right = max(float(w.attrib["xMax"]) for w in header_words)
+        assert abs((left + right) / 2 - float(pages[first].attrib["width"]) / 2) < 1
+        svg = run(["pdftocairo", "-f", str(first + 1), "-l", str(first + 1), "-svg", str(pdf), "-"]).stdout
+        assert any(abs(float(node.attrib.get("stroke-width", "0")) - 0.75) < 0.001
+                   for node in ET.fromstring(svg).iter()), "Missing 0.75pt header rule"
+    disabled_source, disabled_pdf = project / "headers-disabled.typ", work / "headers-disabled.pdf"
+    disabled_source.write_text(header_fixture.replace("PRESET", "master-2024").replace("ENABLED", "false"))
+    run(["typst", "compile", "--root", str(project), str(disabled_source), str(disabled_pdf)])
+    disabled = ET.fromstring(run(["pdftotext", "-bbox", str(disabled_pdf), "-"]).stdout)
+    assert not any(w.tag.endswith("word") and float(w.attrib["yMin"]) < 65 for w in disabled.iter())
+    results["chapter_headers_abstracts_contents_chapters_continuations_back_matter_and_disable"] = True
     (work / "validation.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(results, ensure_ascii=False, indent=2))
     print(f"Verification directory: {work}")

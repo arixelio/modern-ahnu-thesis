@@ -2,7 +2,8 @@
 # JSON预设
 
 JSON文件是排版参数的唯一默认数据源；模板中不再维护另一份Typst预设字典。
-内置预设为presets/bachelor.json、master.json、life-sciences.json。
+内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json。
+其中[2024硕士样本预设](master-2024.md)继承master，作为历史实物版式选项，不代表官方现行格式。
 
 ## 格式
 
@@ -50,8 +51,26 @@ Schema会阻止错误单位，加载器不会将字符串交给eval。
 | 图表 | caption-font/size/weight、figure/table-caption-position、figure-gap/above/below、table-size |
 | 公式和文献 | equation-above/below、object-numbering、bibliography-style、bibliography-size |
 | 页码 | footer-size、footer-align、front-numbering、body-numbering |
+| 章页眉 | show-chapter-header、header-size、header-top、header-gap、header-rule-thickness |
 | 封面 | document-label、cover-school/degree/title-size；硕士另有cover-title-en-size |
 | 页面开关 | include-forms仅本科；include-symbols两种学位；chapter-new-page、show-statement-placeholder仅硕士 |
+
+硕士还支持 `cover-layout`（standard/sample-2024）、`chapter-start-space`、`footer-descent`，
+以及 `include-abbreviations`、`abbreviations-outlined`、`show-signature-page`、
+`include-acknowledgements`、`include-object-lists`。这些可选字段不改变原预设默认行为。
+`heading-style: "chapter-chinese"` 表示“第一章/1.1/1.1.1”，不同于“一、/（一）/1.”的chinese模式；
+`outline-indent` 控制目录层级缩进；硕士 `object-separator` 可选点或连字符，并同步题注、引用和清单。
+硕士 `synthesized-superscripts` 统一合成上标的尺寸与基线（包括引用及正文显式上标），`bibliography-title`、`bibliography-title-size`、
+`bibliography-title-align` 控制书目标题，条目大小仍由 `bibliography-size` 控制。
+`bibliography-start-space` 单独控制书目首页的顶部留白。
+各预设的外封面共用 `assets/branding/ahnu-wordmark-zh.pdf`。可用 `cover-school-image` 指定项目根目录起算的素材路径
+（如 `/assets/branding/ahnu-wordmark-zh.pdf`），通过 `cover-school-image-width` 设置显示宽度，默认7cm、保持原始宽高比。
+本科、生科院、硕士正式与匿名版均在外封面顶部居中显示；内封、标题页保留文字校名，评审表和B5摘要不添加校名图片。
+
+所有内置预设从摘要开始默认显示“当前章节名＋下方横线”页眉，参照USTC模板的视觉组织，并非安徽师范大学官方格式要求。
+页眉默认10.5pt，距纸张上边缘约1.5cm，文字与横线间隔4pt，线宽0.75pt；横线与正文等宽。
+`header-top` 表示页眉顶部位置，而不是正文顶部位置；正文边距仍由margin控制。
+在 `config.typ` 的layout设置 `show-chapter-header: false` 可关闭。细节与验证范围见[章页眉说明](chapter-headers.md)。
 
 paragraph-gap是正常行距之外的额外段间距离，默认0pt。
 outline-gap是目录条目之间的额外距离，默认0pt；正文与目录行距可独立设置。

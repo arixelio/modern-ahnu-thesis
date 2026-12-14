@@ -15,7 +15,7 @@
   let p = merge(preset.layout, decode-layout(s.layout))
   validate-layout(p, degree)
   let style = if s.heading-style == auto { p.heading-style } else { s.heading-style }
-  assert(style in ("numeric", "chinese"), message: "heading-style must be numeric or chinese")
+  assert(style in ("numeric", "chinese", "chapter-chinese"), message: "Unknown heading-style")
   let select-fonts(fonts) = {
     let selected = (:)
     for role in ("latin", "song", "hei", p.body-font, p.chapter-font, p.section-font, p.caption-font) {

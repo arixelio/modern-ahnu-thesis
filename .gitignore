@@ -1,4 +1,5 @@
 *.pdf
+!assets/branding/ahnu-wordmark-zh.pdf
 fonts/*
 !fonts/README.md
 *.log

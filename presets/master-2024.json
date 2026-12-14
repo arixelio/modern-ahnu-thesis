@@ -1,0 +1,44 @@
+{
+  "$schema": "./schema.json",
+  "schema-version": 1,
+  "name": "AHNU Master Thesis (2024 Historical Sample)",
+  "extends": "master",
+  "layout": {
+    "cover-layout": "sample-2024",
+    "cover-school-size": "26pt",
+    "cover-degree-size": "24pt",
+    "cover-title-size": "12pt",
+    "cover-title-en-size": "11pt",
+    "title-size": "20pt",
+    "heading-style": "chapter-chinese",
+    "outline-depth": 2,
+    "outline-indent": "1em",
+    "section-weight": "bold",
+    "chapter-start-space": "26pt",
+    "chapter-below": "32pt",
+    "section-below": "29pt",
+    "object-separator": "-",
+    "synthesized-superscripts": true,
+    "bibliography-size": "12pt",
+    "footer-size": "9pt",
+    "footer-descent": "18pt",
+    "include-abbreviations": true,
+    "abbreviations-outlined": false,
+    "include-symbols": false,
+    "include-object-lists": false,
+    "include-acknowledgements": false,
+    "show-signature-page": false,
+    "show-statement-placeholder": false
+  },
+  "sources": [
+    "docs/master-sample-comparison.md",
+    "assets/branding/ahnu-wordmark-zh.pdf"
+  ],
+  "notes": [
+    "Historical layout reconstructed from the user-supplied 2024 thesis PDF; not an official university preset or evidence of current compliance.",
+    "The school name uses the separately supplied vector PDF. No personal data, CNKI watermark, unexplained page-number gaps, or inconsistent header rules are copied from the thesis sample.",
+    "Signature, statement placeholder, acknowledgements, symbols, and object lists are disabled to match the observed file. Enable required materials for your submission; an explicitly supplied declaration is still rendered in the final edition.",
+    "Front matter uses continuous Roman numbering from the Chinese abstract, rather than reproducing the sample gaps. Exact fonts require strict mode and licensed fonts.",
+    "The sample major is electronic information; its degree category and applicability to other programs have not been verified."
+  ]
+}

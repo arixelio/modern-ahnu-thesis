@@ -1,6 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #let active-fonts(c) = if c.font-mode == "strict" { c.fonts } else { c.preview-fonts }
-#let heading-number(style) = if style == "numeric" { "1.1" } else {
+
+// Shared outer-cover wordmark; title pages and assessment forms keep their own text.
+#let cover-school-name(c) = if "cover-school-image" in c {
+  image(c.cover-school-image, width: c.at("cover-school-image-width", default: 7cm),
+    alt: "安徽师范大学中文书法校名")
+} else {
+  text(font: active-fonts(c).hei, size: c.cover-school-size)[安徽师范大学]
+}
+
+#let heading-number(style) = if style == "numeric" { "1.1" } else if style == "chapter-chinese" {
+  (..nums) => {
+    let ns = nums.pos()
+    if ns.len() == 1 { [第#numbering("一", ns.first())章] }
+    else { numbering("1.1", ..ns) }
+  }
+} else {
   (..nums) => {
     let ns = nums.pos()
     let pattern = ("一、", "（一）", "1.", "（1）").at(calc.min(ns.len(), 4) - 1)
@@ -38,7 +53,7 @@
 
 #let contents(c) = fixed-lines(
   size: c.outline-size, line-height: c.outline-line-height, paragraph-gap: c.outline-gap,
-  outline(title: c.outline-title, depth: c.outline-depth),
+  outline(title: c.outline-title, depth: c.outline-depth, indent: c.at("outline-indent", default: auto)),
 )
 
 // Native three-line table with repeating headers and rows expanded from arrays.

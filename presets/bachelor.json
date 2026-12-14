@@ -71,9 +71,16 @@
     "front-numbering": "I",
     "body-numbering": "1",
     "cover-school-size": "26pt",
+    "cover-school-image": "/assets/branding/ahnu-wordmark-zh.pdf",
+    "cover-school-image-width": "7cm",
     "cover-degree-size": "22pt",
     "cover-title-size": "18pt",
-    "title-en-size": "16pt"
+    "title-en-size": "16pt",
+    "show-chapter-header": true,
+    "header-size": "10.5pt",
+    "header-top": "1.5cm",
+    "header-gap": "4pt",
+    "header-rule-thickness": "0.75pt"
   },
   "sources": [
     "https://tao.ahnu.edu.cn/info/1034/19446.htm",

@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#import "common.typ": active-fonts, document-style, fixed-lines, unnumbered, heading-number, contents
+#import "common.typ": active-fonts, cover-school-name, document-style, fixed-lines, unnumbered, heading-number, contents
 #import "objects.typ": numbered-objects
+#import "headers.typ": chapter-header, chapter-header-ascent, header-mark
 
 #let front-page(c) = {
   let f = active-fonts(c)
   set par(first-line-indent: 0pt, justify: false)
   align(center)[
     #v(1.2cm)
-    #text(font: f.hei, size: c.cover-school-size)[安徽师范大学]
+    #cover-school-name(c)
     #v(0.8cm)
     #text(font: f.hei, size: c.cover-degree-size, c.document-label)
     #v(1.6cm)
@@ -51,7 +52,7 @@
 
 #let bachelor-thesis(c, abstract-zh: [], abstract-en: [], keywords-zh: (), keywords-en: (),
   declaration: none, acknowledgements: [], symbols: [], references: [], appendices: [], body) = {
-  assert(c.heading-style in ("numeric", "chinese"), message: "Unknown heading-style")
+  assert(c.heading-style in ("numeric", "chinese", "chapter-chinese"), message: "Unknown heading-style")
   let f = active-fonts(c)
   show: document-style.with(c)
   set page(paper: c.paper, margin: c.margin, header: none, footer: none)
@@ -70,7 +71,9 @@
   counter(page).update(1)
   contents(c)
   pagebreak()
-  set page(footer: context align(c.footer-align, text(font: f.at(c.body-font), size: c.footer-size, counter(page).display(c.body-numbering))))
+  set page(footer: context align(c.footer-align, text(font: f.at(c.body-font), size: c.footer-size, counter(page).display(c.body-numbering))),
+    header: if c.at("show-chapter-header", default: false) { chapter-header(c) } else { none },
+    header-ascent: chapter-header-ascent(c))
   counter(page).update(1)
   set heading(numbering: heading-number(c.heading-style))
   show heading: it => {
@@ -97,6 +100,7 @@
   v(12pt)
   align(center, text(font: f.song)[#c.author，#c.college])
   v(12pt)
+  header-mark([摘　要])
   block[
     #text(font: f.hei, size: 14pt)[摘　要：]#abstract-zh
   ]
@@ -106,9 +110,11 @@
   v(12pt)
   align(center, text(font: f.latin)[#c.author-en, #c.college-en])
   v(12pt)
+  header-mark([Abstract])
   block[#text(font: f.latin, size: 14pt, weight: "bold")[Abstract: ]#abstract-en]
   block[#text(font: f.latin, size: 14pt, weight: "bold")[Key words: ]#keywords-en.join("; ")]
   v(12pt)
+  metadata("ahnu-body-start")
   body
   if symbols != [] and c.include-symbols { unnumbered[符号表]; symbols }
   references

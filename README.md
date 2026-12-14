@@ -8,8 +8,8 @@ Typst packages required.
 ## Start writing
 
 1. Choose **Use this template** on GitHub to create your thesis repository, or download the project.
-2. Edit [`config.typ`](config.typ): fill in your details and choose a preset (`bachelor`, `master`, or `life-sciences`).
-3. Fill in the chapter skeletons and syntax examples in [`thesis/content/`](thesis/content/), add your data to [`thesis/data/`](thesis/data/), and update [`thesis/references.bib`](thesis/references.bib).
+2. Edit [`config.typ`](config.typ): fill in your details and choose a preset (`bachelor`, `master`, `master-2024`, or `life-sciences`).
+3. Fill in the chapter skeletons and syntax examples in [`content/`](content/), add your data to [`data/`](data/), and update [`references.bib`](references.bib).
 4. Compile [`main.typ`](main.typ). It controls the order of the thesis sections.
 
 **Typst web app:** upload the full project and set `main.typ` as the main file.
@@ -35,9 +35,10 @@ See [font setup](fonts/README.md) if fonts are missing. No tools or fonts are in
 
 Core modules are organized by responsibility in [`template/`](template/), with
 `thesis.typ` as the public entrypoint. Most users only need to edit
-`config.typ` and `thesis/`; advanced layout settings live in [`presets/`](presets/).
+`config.typ`, `content/`, `data/`, and `references.bib`; advanced layout settings live in [`presets/`](presets/).
 See the [writing guide](docs/writing.md), [preset customization](docs/presets.md), the [master’s guide](docs/master.md),
 and the [compliance checklist](docs/compliance.md).
+The optional [2024 master's sample preset](docs/master-2024.md) reconstructs a historical thesis layout; it is not an official submission standard.
 
 Check your program’s requirements before submission. Doctoral and professional
 master’s formats are not fully supported. Replace all placeholders, syntax examples, and fictional bibliography entries.

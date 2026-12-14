@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-#import "../../template/thesis.typ": appendix, three-line-table
+#import "../template/thesis.typ": appendix, three-line-table
 // Each appendix(...) call creates the next letter and resets object numbering.
 #appendix[补充材料][
   待填写：放置不适合在正文展开的推导、问卷、数据字典或实现细节。

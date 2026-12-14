@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-#import "../../template/thesis.typ": three-line-table
+#import "../template/thesis.typ": three-line-table
 // Keep this as a plain table so it does not enter the list of tables.
 // Remove unused symbols and add those actually used in the manuscript.
 #three-line-table(columns: (1fr, 2fr, 1fr), header: ([符号], [含义], [单位]),

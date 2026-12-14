@@ -5,7 +5,7 @@ Start with `config.typ`, then edit the files below. The chapter arrangement is a
 suggestion, not a university requirement. Rename, add, or remove chapters to fit
 your discipline. No research results are supplied by this template.
 
-| File in `thesis/content/` | Purpose |
+| File in `content/` | Purpose |
 | --- | --- |
 | `abstracts.typ` | Chinese and English abstracts and keywords |
 | `body.typ` | Chapter order; add or remove `#include` statements here |
@@ -29,8 +29,8 @@ generated automatically. Do not type their page numbers yourself.
 - **New chapter:** create a `.typ` file with an `= Chapter title`, then add its `#include` to `body.typ`.
 - **Section:** use `== Section title`; use `=== Subsection title` for the next level.
 - **Cross-reference:** attach `<my-label>` to a heading, figure, or equation, then reference it with `@my-label`.
-- **Images and data:** paths are relative to the file using them. From a chapter, `../data/example.svg` points to `thesis/data/example.svg`.
-- **References:** replace the fictional entries in `thesis/references.bib` and update the `@citation-key` references in the chapters.
+- **Images and data:** paths are relative to the file using them. From a chapter, `../data/example.svg` points to `data/example.svg`.
+- **References:** replace the fictional entries in `references.bib` and update the `@citation-key` references in the chapters.
 - **Appendix:** add another `#appendix[Title][Content]` call in `appendices.typ` for the next letter.
 - **Declaration:** obtain the official text and pass `declaration: [...]` to the `thesis(...)` call in `main.typ`; the current placeholder is not an official declaration.
 - **Unused material:** remove its argument from `main.typ` or clear the corresponding content. A heading in a chapter remains visible even when its body is empty.

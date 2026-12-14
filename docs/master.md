@@ -4,6 +4,7 @@
 目标：安徽师范大学**全校学术硕士通用基础**。版本0.6.0。
 学院、专业、授予学位类别和研究方向均按本人培养方案填写，不从示例主题推断。
 专业硕士的双导师、成果类型等额外要求及博士格式尚未完整适配。
+另有独立的[2024历史样本预设](master-2024.md)，支持样本式封面、内封及混合编号，不替代此通用基础。
 
 ## 配置与入口
 
@@ -13,7 +14,7 @@
 - 本地预览PDF可放入 `docs/previews/`；该目录中的PDF被Git忽略，不随模板仓库复制。
 
 统一接口位于 `template/thesis.typ`；硕士排版在 `template/master.typ`，公共样式和编号分别在 `template/common.typ`、`template/objects.typ`，预设加载与配置解析分别在 `template/presets.typ`、`template/config.typ`。
-学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目位于 `thesis/`。
+学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目分别位于根目录的 `content/`、`data/` 和 `references.bib`。
 
 ```sh
 # 默认按硕士配置编译主论文；--edition 可覆盖配置
@@ -69,6 +70,7 @@ typst compile --root . --font-path fonts --input degree=master --input output=su
 章节默认换页，章标题小二18pt宋体加粗，节标题四号14pt黑体；
 正文小四12pt宋体，图表题五号10.5pt加粗。
 普通正文20pt、表内多行文本15pt基线间距已实际测量验证。
+从摘要开始显示当前章节名加0.75pt横线页眉，章首页和续页相同；这是用户选择的样式，见[章页眉说明](chapter-headers.md)。
 三级标题、页码分段、章换页和引用标准等尚待官方2025样式确认。
 排版数据位于presets/master.json，可继承为学院或个人JSON预设，见 [预设说明](presets.md)。
 
@@ -93,7 +95,7 @@ PDF按阅读顺序生成，不添加印刷拼版或奇偶空白页。规范要�
 
 ## 独立详细摘要
 
-`thesis/content/summary.typ` 为独立正文，复用同一个硕士题目和身份配置。
+`content/summary.typ` 为独立正文，复用同一个硕士题目和身份配置。
 该文件提供目的、方法、结果、结论的填写提示；请按学院要求撰写，当前占位内容不满足正式摘要字数要求。
 输出采用ISO B5（176×250mm）、单栏、同样的正文与页边距参数，页数随实际内容变化。
 学校只标明B5，ISO与JIS纸型的具体选择仍需确认；如有另行指定，须调整纸型。

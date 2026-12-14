@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-#import "../../template/thesis.typ": three-line-table
+#import "../template/thesis.typ": three-line-table
 = 研究结果 <chap-results>
 == 图片与图注
 待填写：展示结果，并在正文解释图中的信息。
@@ -25,4 +25,4 @@
   caption: [CSV 与三线表语法示例，数值不代表研究结果],
 ) <tab-example>
 
-用@tab-example 引用表格。修改 `thesis/data/example.csv` 可更新这里的示例数据。
+用@tab-example 引用表格。修改 `data/example.csv` 可更新这里的示例数据。

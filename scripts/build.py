@@ -18,7 +18,7 @@ def main():
     parser.add_argument("--font-mode", choices=("preview", "strict"))
     parser.add_argument("--preset", help="Preset ID or project-relative JSON path")
     parser.add_argument("--list-presets", action="store_true", help="List built-in JSON presets")
-    parser.add_argument("--heading-style", choices=("numeric", "chinese"))
+    parser.add_argument("--heading-style", choices=("numeric", "chinese", "chapter-chinese"))
     parser.add_argument("--degree", choices=("bachelor", "master"), help="Override the degree in config.typ")
     parser.add_argument("--output", choices=("thesis", "summary"), help="Full thesis or master's B5 summary")
     parser.add_argument("--edition", choices=("final", "review"))

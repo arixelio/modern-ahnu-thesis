@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#import "common.typ": active-fonts, document-style, fixed-lines, heading-number, contents
+#import "common.typ": active-fonts, cover-school-name, document-style, fixed-lines, heading-number, contents
 #import "objects.typ": numbered-objects
+#import "master-sample.typ": sample-cover, sample-title-page
+#import "headers.typ": chapter-header, chapter-header-ascent, header-mark
 
 #let master-environment(c, body) = {
   show: document-style.with(c)
@@ -16,7 +18,7 @@
     [分类号：#c.classification], align(right, if not review { [学号：#c.student-id] }))
   align(center)[
     #v(1cm)
-    #text(font: f.hei, size: c.cover-school-size)[安徽师范大学]
+    #cover-school-name(c)
     #v(0.7cm)
     #text(font: f.song, size: c.cover-degree-size, weight: "bold", c.document-label)
     #v(1.2cm)
@@ -78,18 +80,22 @@
 }
 
 #let master-thesis(c, abstract-zh: [], abstract-en: [], keywords-zh: (), keywords-en: (),
-  declaration: none, acknowledgements: [], symbols: [], references: [], appendices: [], body) = {
+  declaration: none, acknowledgements: [], symbols: [], abbreviations: [], references: [], appendices: [], body) = {
   let f = active-fonts(c)
   let review = c.edition == "review"
   show: master-environment.with(c)
-  set page(paper: c.paper, margin: c.margin, header: none, footer: none)
-  master-cover(c)
+  set page(paper: c.paper, margin: c.margin, header: none, footer: none,
+    footer-descent: c.at("footer-descent", default: 30%))
+  let sample = c.at("cover-layout", default: "standard") == "sample-2024"
+  if sample { sample-cover(c) } else { master-cover(c) }
   pagebreak()
-  master-title-page(c)
+  if sample { sample-title-page(c) } else { master-title-page(c) }
   pagebreak()
   if not review {
-    master-signature(c)
-    pagebreak()
+    if c.at("show-signature-page", default: true) {
+      master-signature(c)
+      pagebreak()
+    }
     if declaration != none or c.show-statement-placeholder {
       align(center, text(font: f.song, size: 18pt, weight: "bold")[声明与授权材料])
       v(20pt)
@@ -99,28 +105,51 @@
       pagebreak()
     }
   }
-  set page(footer: context align(c.footer-align, text(size: c.footer-size, counter(page).display(c.front-numbering))))
+  set page(numbering: c.front-numbering,
+    header: if c.at("show-chapter-header", default: false) { chapter-header(c) } else { none },
+    header-ascent: chapter-header-ascent(c),
+    footer: context align(c.footer-align, text(size: c.footer-size, counter(page).display(c.front-numbering))))
   counter(page).update(1)
+  header-mark([摘　要])
   align(center, text(font: f.song, size: c.chapter-size, weight: "bold")[摘　要])
   v(18pt)
   abstract-zh
   v(12pt)
   block[#strong[关键词：]#keywords-zh.join("；")]
   pagebreak()
+  header-mark([Abstract])
   align(center, text(font: f.latin, size: c.chapter-size, weight: "bold")[Abstract])
   v(18pt)
   abstract-en
   v(12pt)
   block[#strong[Key words: ]#keywords-en.join("; ")]
   pagebreak()
+  header-mark(c.outline-title)
   contents(c)
   pagebreak()
+  if abbreviations != [] and c.at("include-abbreviations", default: false) {
+    header-mark([缩略词对照表])
+    {
+      set par(first-line-indent: 0pt)
+      show heading: set text(font: f.song, size: c.chapter-size, weight: "bold")
+      align(center, heading(level: 1, numbering: none,
+        outlined: c.at("abbreviations-outlined", default: false))[缩略词对照表])
+      v(18pt)
+      abbreviations
+    }
+    pagebreak()
+  }
   counter(page).update(1)
-  set page(footer: context align(c.footer-align, text(size: c.footer-size, counter(page).display(c.body-numbering))))
-  show: numbered-objects.with(c.object-numbering)
-  set heading(numbering: heading-number(c.heading-style))
+  set page(numbering: c.body-numbering,
+    footer: context align(c.footer-align, text(size: c.footer-size, counter(page).display(c.body-numbering))))
+  show: numbered-objects.with(c.object-numbering, separator: c.at("object-separator", default: "."))
+  set heading(numbering: heading-number(c.heading-style),
+    supplement: if c.heading-style == "chapter-chinese" { [] } else { auto })
   show heading: it => {
-    if c.chapter-new-page and it.level == 1 { pagebreak(weak: true) }
+    if c.chapter-new-page and it.level == 1 {
+      pagebreak(weak: true)
+      if "chapter-start-space" in c { v(c.chapter-start-space) }
+    }
     set par(first-line-indent: 0pt)
     block(above: if it.level == 1 { c.chapter-above } else { c.section-above },
       below: if it.level == 1 { c.chapter-below } else { c.section-below }, text(
@@ -140,10 +169,27 @@
   show math.equation: set text(font: "New Computer Modern Math")
   show math.equation.where(block: true): it => block(above: c.equation-above, below: c.equation-below, it)
   set cite(style: c.bibliography-style)
+  // The built-in GB/T style already emits superscripts. Normalize their metrics
+  // instead of wrapping cite elements (which are realized as citation groups).
+  let synthetic = c.at("synthesized-superscripts", default: false)
+  set super(typographic: not synthetic, baseline: if synthetic { -0.4em } else { auto },
+    size: if synthetic { 0.7em } else { auto })
   show bibliography: set text(font: (f.latin, f.song), size: c.bibliography-size)
   show bibliography: set par(first-line-indent: 0pt)
+  show bibliography: it => {
+    if "bibliography-title-size" in c {
+      show heading: h => {
+        pagebreak(weak: true)
+        if "bibliography-start-space" in c { v(c.bibliography-start-space) }
+        set align(c.at("bibliography-title-align", default: left))
+        block(below: 14pt, text(font: f.song, size: c.bibliography-title-size, weight: "bold", h.body))
+      }
+      it
+    } else { it }
+  }
+  metadata("ahnu-body-start")
   body
-  if not review and acknowledgements != [] {
+  if not review and acknowledgements != [] and c.at("include-acknowledgements", default: true) {
     heading(level: 1, numbering: none)[致谢]
     acknowledgements
   }
@@ -154,7 +200,7 @@
   for (title, kind) in (([插图表], image), ([表格清单], table)) {
     context {
       let target = figure.where(kind: kind)
-      if query(target).len() > 0 {
+      if c.at("include-object-lists", default: true) and query(target).len() > 0 {
         heading(level: 1, numbering: none, title)
         outline(target: target, title: none)
       }

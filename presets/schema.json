@@ -159,7 +159,8 @@
           "minLength": 1,
           "enum": [
             "numeric",
-            "chinese"
+            "chinese",
+            "chapter-chinese"
           ]
         },
         "object-numbering": {
@@ -326,6 +327,88 @@
           "$ref": "#/$defs/margin"
         },
         "summary-title-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "chapter-start-space": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "outline-indent": {
+          "$ref": "#/$defs/length"
+        },
+        "footer-descent": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "bibliography-title-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "bibliography-start-space": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "show-signature-page": {
+          "type": "boolean"
+        },
+        "include-abbreviations": {
+          "type": "boolean"
+        },
+        "abbreviations-outlined": {
+          "type": "boolean"
+        },
+        "include-acknowledgements": {
+          "type": "boolean"
+        },
+        "include-object-lists": {
+          "type": "boolean"
+        },
+        "synthesized-superscripts": {
+          "type": "boolean"
+        },
+        "cover-layout": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "sample-2024"
+          ]
+        },
+        "cover-school-image": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cover-school-image-width": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "object-separator": {
+          "type": "string",
+          "enum": [
+            ".",
+            "-"
+          ]
+        },
+        "bibliography-title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bibliography-title-align": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "x-typst": "alignment"
+        },
+        "show-chapter-header": {
+          "type": "boolean"
+        },
+        "header-size": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "header-top": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "header-gap": {
+          "$ref": "#/$defs/absolute-length"
+        },
+        "header-rule-thickness": {
           "$ref": "#/$defs/absolute-length"
         }
       }
