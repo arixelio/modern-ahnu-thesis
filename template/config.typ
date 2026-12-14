@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#import "presets.typ": load-preset, merge, decode-layout, validate-layout
+
+// Merge order: JSON inheritance chain, then user layout overrides recursively. Metadata stays separate.
+#let resolve-config(s) = {
+  let reference = if s.preset == auto { if s.degree == auto { "bachelor" } else { s.degree } } else { s.preset }
+  let preset = load-preset(reference)
+  let degree = preset.degree
+  assert(s.degree == auto or s.degree == degree, message: "degree conflicts with the preset; set degree or preset to auto")
+  assert(s.edition in ("final", "review"), message: "edition must be final or review")
+  assert(s.output in ("thesis", "summary"), message: "output must be thesis or summary")
+  assert(s.font-mode in ("preview", "strict"), message: "font-mode must be preview or strict")
+  assert(degree != "bachelor" or s.edition == "final", message: "Anonymous review output is not supported for bachelor theses")
+  assert(degree == "master" or s.output == "thesis", message: "The summary output is available for master theses only")
+  let p = merge(preset.layout, decode-layout(s.layout))
+  validate-layout(p, degree)
+  let style = if s.heading-style == auto { p.heading-style } else { s.heading-style }
+  assert(style in ("numeric", "chinese"), message: "heading-style must be numeric or chinese")
+  let select-fonts(fonts) = {
+    let selected = (:)
+    for role in ("latin", "song", "hei", p.body-font, p.chapter-font, p.section-font, p.caption-font) {
+      selected.insert(role, fonts.at(role))
+    }
+    selected
+  }
+  (
+    ..s, ..p,
+    degree: degree, edition: s.edition, output: s.output, font-mode: s.font-mode,
+    preset-name: preset.name, preset-path: preset.path, preset-sources: preset.sources, preset-notes: preset.notes,
+    heading-style: style,
+    fonts: select-fonts(p.fonts), preview-fonts: select-fonts(p.preview-fonts),
+    degree-name: if s.degree-name == auto { if degree == "bachelor" { "学士" } else { "硕士" } } else { s.degree-name },
+    submission-date: if s.submission-date == auto { s.date } else { s.submission-date },
+    completion-date: if s.completion-date == auto { s.date } else { s.completion-date },
+  )
+}
+
+// Apply compiler inputs without exposing resolution logic in the writing configuration.
+#let configure(settings) = resolve-config((..settings,
+  preset: sys.inputs.at("preset", default: settings.preset),
+  degree: sys.inputs.at("degree", default: settings.degree),
+  heading-style: sys.inputs.at("heading-style", default: settings.heading-style),
+  edition: sys.inputs.at("edition", default: settings.edition),
+  output: sys.inputs.at("output", default: settings.output),
+  font-mode: sys.inputs.at("font-mode", default: settings.font-mode),
+))

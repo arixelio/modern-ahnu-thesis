@@ -8,12 +8,12 @@
 ## 配置与入口
 
 - [config.typ](../config.typ)：选择 `preset: "master"`、`degree: auto`；个人信息与学士版共用。
-- [main.typ](../main.typ)：统一编译入口；[paper.typ](../paper.typ) 组织共用摘要、正文及后置材料。
+- [main.typ](../main.typ)：统一编译入口，直接组织共用摘要、正文及后置材料。
 - 在统一配置设置 `output: "summary"` 输出B5详细摘要；仍编译同一个主文件。
-- [正式版PDF](../examples/master.pdf)、[匿名版PDF](../examples/review.pdf)、[B5摘要PDF](../examples/summary.pdf)：均为开源字体预览。
+- 本地预览PDF可放入 `docs/previews/`；该目录中的PDF被Git忽略，不随模板仓库复制。
 
-核心样式位于 `template/master.typ`；编号辅助位于 `template/objects.typ`。
-学士与硕士现在共用 `main.typ`、`config.typ` 和 `paper.typ`。
+统一接口位于 `template/thesis.typ`；硕士排版在 `template/master.typ`，公共样式和编号分别在 `template/common.typ`、`template/objects.typ`，预设加载与配置解析分别在 `template/presets.typ`、`template/config.typ`。
+学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目位于 `thesis/`。
 
 ```sh
 # 默认按硕士配置编译主论文；--edition 可覆盖配置
@@ -30,7 +30,7 @@ python3 scripts/build.py --degree master --font-mode strict
 用 `--out` 指定已有目录中的输出路径即可保留最终成果，例如：
 
 ```sh
-python3 scripts/build.py --degree master --edition review --out examples/review.pdf
+python3 scripts/build.py --degree master --edition review --out review.pdf
 ```
 
 不使用Python也可直接编译：
@@ -48,7 +48,7 @@ typst compile --root . --font-path fonts --input degree=master --input output=su
 
 ## 网页版
 
-上传项目并保持目录结构。所有输出均选择根目录 `main.typ`；
+上传项目并保持目录结构。所有输出均选择 `main.typ`；
 在 `config.typ` 设置 `preset: "master"`、`degree: auto`，并选择 `edition: "final"` 或 `"review"`。
 详细摘要将 `output` 改为 `"summary"`，主文件保持不变。不需要外部Typst包或Python。
 上传有权使用的字体并核验诊断后，才可设置严格模式及 `fonts-confirmed: true`。
@@ -61,7 +61,7 @@ typst compile --root . --font-path fonts --input degree=master --input output=su
 
 声明授权页是尚待官方附件确认的附加入口，**不是学校声明原文**，位置也未核准。
 示例默认显示“待补入官方文本”页，确保未决项可见。
-取得官方原文后，在 `paper.typ` 的 `options` 中以 `declaration: [...]` 传入；
+取得官方原文后，在 `main.typ` 的 `thesis(...)` 调用中以 `declaration: [...]` 传入；
 若不需要占位页，在统一配置的 `layout` 中设置 `show-statement-placeholder: false`。
 签名页的空白委员行只是重排示例，可在 `committee` 配置真实委员；匿名版不读取这些字段。
 
@@ -93,15 +93,15 @@ PDF按阅读顺序生成，不添加印刷拼版或奇偶空白页。规范要�
 
 ## 独立详细摘要
 
-`content/summary.typ` 为独立正文，复用同一个硕士题目和身份配置。
-示例约1604个汉字，涵盖背景、方法、结果、局限和结论；不以重复段落填充字数。
-输出采用ISO B5（176×250mm）、单栏、同样的正文与页边距参数，当前为3页。
+`thesis/content/summary.typ` 为独立正文，复用同一个硕士题目和身份配置。
+该文件提供目的、方法、结果、结论的填写提示；请按学院要求撰写，当前占位内容不满足正式摘要字数要求。
+输出采用ISO B5（176×250mm）、单栏、同样的正文与页边距参数，页数随实际内容变化。
 学校只标明B5，ISO与JIS纸型的具体选择仍需确认；如有另行指定，须调整纸型。
 主论文与独立摘要的身份信息自动共用，详细摘要正文仍需作者随研究结果手动维护。
 
 ## 证据与限制
 
 来源、每项要求及尚未核实的区别见 [硕士规范核对表](master-compliance.md)。
-示例全部使用模拟数据，篇幅精简，不能作为满足硕士工作量、学术水平或字数的证明。
-十五条演示书目也不是学校对学硕文献数量的要求。
+章节骨架、图表和公式仅为语法示例，不能作为满足硕士工作量、学术水平或字数的证明。
+书目为明确标注的虚构占位条目，必须替换为真实引用；数量不代表学校要求。写作位置见[写作指南](writing.md)。
 代码沿用GPL-3.0-or-later，原创示例与文档沿用CC BY-NC-SA 4.0。

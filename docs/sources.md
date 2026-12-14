@@ -23,26 +23,8 @@ S1提到的“格式附件”不包含在可读的5页PDF中。
 命令行下载官方扫描PDF因当前环境DNS解析失败未完成；页面阅读仍取得了上述有限证据。
 项目不收录学生扫描论文、签名或个人信息，也不复制学校标志、书法校名图形。
 
-## 示例参考文献的书目核验
+## 书目占位说明
 
-书目事实通过以下链接核查。仅核查作者、题名、刊物、年份、卷页、DOI，
-不表示本项目对十五篇论文做了完整系统综述。正文引用按首次出现顺序，
-现示例为所有条目提供正文引用入口，不再自动列出未引用书目；真实论文应阅读原文并自行筛选。
-
-| BibTeX键 | 支撑链接 |
-| --- | --- |
-| monod | [Annual Reviews](https://www.annualreviews.org/content/journals/10.1146/annurev.mi.03.100149.002103) |
-| stevenson | [PubMed](https://pubmed.ncbi.nlm.nih.gov/27958314/) |
-| zwietering | [ASM](https://journals.asm.org/doi/abs/10.1128/aem.56.6.1875-1881.1990) |
-| baranyi | [PubMed](https://pubmed.ncbi.nlm.nih.gov/7873331/) |
-| ratkowsky | [ASM](https://journals.asm.org/doi/10.1128/jb.149.1.1-5.1982) |
-| buchanan | [日本食品安全委员会书目PDF](https://www.fsc.go.jp/fsciis/attachedFile/download?fileId=610&retrievalId=kai20230328fsc)，[辅助索引](https://dialnet.unirioja.es/servlet/articulo?codigo=440445) |
-| sezonov | [ASM](https://journals.asm.org/doi/full/10.1128/jb.01368-07) |
-| scott | [PubMed](https://pubmed.ncbi.nlm.nih.gov/21097934/) |
-| schaechter | [PubMed](https://pubmed.ncbi.nlm.nih.gov/13611202/)；PubMed题名存在grown/Growth转录差异，书目按原刊Growth |
-| novick | [PubMed](https://pubmed.ncbi.nlm.nih.gov/14787503/) |
-| novick-mutations | [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1063276/) |
-| ratkowsky-range | [ASM](https://journals.asm.org/doi/10.1128/jb.154.3.1222-1226.1983) |
-| hall | [ISTA记录](https://research-explorer.ista.ac.at/record/1902)，2013在线、2014卷期，按卷期年引用 |
-| peleg | [Taylor & Francis](https://www.tandfonline.com/doi/abs/10.1080/10408398.2011.570463) |
-| dalgaard | [PubMed](https://pubmed.ncbi.nlm.nih.gov/11118653/) |
+当前 `thesis/references.bib` 仅包含明确标注为虚构的期刊论文与图书条目，用于演示引用语法，
+并非经核验的研究来源。请替换为本人实际阅读、核查并在正文引用的真实文献。
+上方规范来源记录保留其原始核对日期，本次工程结构与内容调整未重新核验学校文件。

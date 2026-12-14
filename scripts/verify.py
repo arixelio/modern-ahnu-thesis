@@ -3,13 +3,11 @@
 """Verify all outputs, configuration switches, anonymization, numbering, and fixed line spacing using installed tools."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-import csv
 import json
 import os
 from pathlib import Path
 import re
 import shutil
-import statistics
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -45,6 +43,14 @@ def main():
     def info(pdf):
         return run(["pdfinfo", str(pdf)]).stdout
 
+    # Discover starter headings rather than depending on a particular research topic.
+    chapter_files = sorted((ROOT / "thesis/content").glob("[0-9][0-9]-*.typ"))
+    chapter_titles = [re.search(r"^= (.+?)(?: <[^>]+>)?$", source.read_text(), re.M)[1]
+                      for source in chapter_files]
+    first_title = chapter_titles[0]
+    first_sections = re.findall(r"^== (.+)$", chapter_files[0].read_text(), re.M)
+    outline_labels = [f"1{first_title}"] + [f"1.{i}{title}" for i, title in enumerate(first_sections, 1)]
+
     cases = (("bachelor", "bachelor", "final", "thesis"), ("master", "master", "final", "thesis"),
              ("review", "master", "review", "thesis"), ("summary", "master", "final", "summary"))
 
@@ -64,8 +70,10 @@ def main():
                for name, (_, details) in documents.items()}
     for name in ("bachelor", "master", "review"):
         body, details = documents[name]
-        assert len(re.findall(r"^\s*\[\d+\]", body, re.M)) == 15
-        assert "图3.1" in compact(body) and "表3.1" in compact(body) and "(A1)" in body
+        rendered = compact(body)
+        assert re.search(r"^\s*\[\d+\]", body, re.M), "Missing bibliography entries"
+        assert re.search(r"图\d+\.\d+", rendered) and re.search(r"表\d+\.\d+", rendered)
+        assert all(compact(title) in rendered for title in chapter_titles)
         pages = body.split("\f")
         start = 1 if name == "bachelor" else (2 if name == "review" else 4)
         assert re.search(r"\n\s*I\s*$", pages[start])
@@ -78,13 +86,13 @@ def main():
         for line in layout_pages[outline_page].iter():
             if line.tag.endswith("line"):
                 label = compact("".join(node.text or "" for node in line.iter() if node.tag.endswith("word")))
-                if label.startswith(("1引言", "1.1研究背景", "1.2相关研究", "1.3示例目的")):
+                if label.startswith(tuple(compact(title) for title in outline_labels)):
                     rows.append(float(line.attrib["yMin"]))
-        assert len(rows) == 4 and all(abs(b - a - 20) < 0.02 for a, b in zip(rows, rows[1:]))
+        assert len(rows) == len(outline_labels) and all(abs(b - a - 20) < 0.02 for a, b in zip(rows, rows[1:]))
         if name != "bachelor":
-            for title, number in (("插图表", "图3.1"), ("表格清单", "表3.1")):
+            for title, pattern in (("插图表", r"图\d+\.\d+"), ("表格清单", r"表\d+\.\d+")):
                 listed = next(p for p in pages if compact(p).startswith(title))
-                assert number in compact(listed)
+                assert re.search(pattern, compact(listed))
         if name == "master":
             titles = ("致谢", "符号表", "插图表", "表格清单", "参考文献", "附录A")
             indices = [next(i for i, p in enumerate(pages[first_body:]) if compact(p).startswith(title)) for title in titles]
@@ -94,24 +102,17 @@ def main():
             assert not re.search(r"^\s*致谢\s*$", body, re.M)
             assert "专业示例专业" in compact(pages[0])
     results["pages_references_lists_and_review_metadata"] = True
-    count = len(re.findall(r"[\u4e00-\u9fff]", (ROOT / "content/summary.typ").read_text()))
-    assert 1500 <= count <= 3000
-    results["summary_han_characters"] = count
-    with (ROOT / "data/growth.csv").open() as stream:
-        records = list(csv.DictReader(stream))
-    assert len(records) == 63
-    for condition, expected in (("A", 0.52), ("B", 1.02), ("C", 0.69)):
-        values = [float(r["od600_corrected"]) for r in records if r["condition"] == condition and r["time_h"] == "12"]
-        assert abs(statistics.mean(values) - expected) < 1e-9
-        assert abs(statistics.stdev(values) - 0.004) < 1e-9
-    results["synthetic_data_statistics"] = True
+    summary_source = (ROOT / "thesis/content/summary.typ").read_text()
+    summary_titles = re.findall(r"^= (.+)$", summary_source, re.M)
+    assert summary_titles and all(compact(title) in compact(documents["summary"][0]) for title in summary_titles)
+    results["starter_chapters_and_summary_sections"] = True
 
     # Use a minimal project copy for configuration and numbering fixtures; keep all experiments under /tmp.
     project = work / "project"
     project.mkdir(exist_ok=True)
-    sources = [ROOT / n for n in ("config.typ", "main.typ", "paper.typ", "references.bib", "scripts/build.py")]
-    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "content").glob("*.typ"))
-    sources += [ROOT / "data/growth.csv", ROOT / "data/growth.svg"] + list((ROOT / "presets").glob("*.json"))
+    sources = [ROOT / n for n in ("config.typ", "main.typ", "thesis/references.bib", "scripts/build.py")]
+    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "thesis/content").glob("*.typ"))
+    sources += list((ROOT / "thesis/data").glob("*")) + list((ROOT / "presets").glob("*.json"))
     for source in sources:
         target = project / source.relative_to(ROOT)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -127,7 +128,7 @@ def main():
         run(["python3", "scripts/build.py", "--out", str(pdf)], cwd=project)
         rendered = compact(text(pdf))
         assert label in rendered and "SharedAuthorSentinel" in rendered
-        assert "微生物生长研究连接了细胞生理" in rendered
+        assert compact(first_title) in rendered
     results["config_only_degree_switch_preserves_manuscript"] = True
     overridden = work / "overridden.pdf"
     run(["python3", "scripts/build.py", "--degree", "bachelor", "--out", str(overridden)], cwd=project)
@@ -152,7 +153,7 @@ def main():
         assert college in rendered and major in rendered
         assert "生命科学学院" not in rendered and "理学硕士" not in rendered
         if style == "chinese":
-            assert "一、引言" in rendered and "（一）研究背景与问题界定" in rendered
+            assert "一、" + compact(first_title) in rendered and "（一）" + compact(first_sections[0]) in rendered
         else:
             assert degree_name in rendered
     results["arbitrary_college_degree_name_heading_and_font_overrides"] = True
@@ -181,11 +182,11 @@ def main():
     for line in custom_pages[6].iter():
         if line.tag.endswith("line"):
             label = compact("".join(node.text or "" for node in line.iter() if node.tag.endswith("word")))
-            if label.startswith(("1引言", "1.1研究背景", "1.2相关研究", "1.3示例目的")):
+            if label.startswith(tuple(compact(title) for title in outline_labels)):
                 positions.append(float(line.attrib["yMin"]))
-    assert len(positions) == 4 and all(abs(b - a - 24) < 0.02 for a, b in zip(positions, positions[1:]))
+    assert len(positions) == len(outline_labels) and all(abs(b - a - 24) < 0.02 for a, b in zip(positions, positions[1:]))
     first_chapter = [line for page in custom_pages for line in page.iter() if line.tag.endswith("line") and
-                     compact("".join(node.text or "" for node in line.iter() if node.tag.endswith("word"))) == "1引言"]
+                     compact("".join(node.text or "" for node in line.iter() if node.tag.endswith("word"))) == "1" + compact(first_title)]
     assert len(first_chapter) == 1 and float(first_chapter[0].attrib["xMin"]) < 140
     results["custom_json_inheritance_units_deep_merge_and_outline_spacing"] = True
     department = {"name": "Custom college test", "extends": "bachelor", "layout": {"chapter-size": "16pt"}}
@@ -218,9 +219,10 @@ def main():
     assert guard.returncode != 0 and "Strict font mode has not been confirmed" in guard.stderr
     results["invalid_options_and_strict_guard"] = True
 
-    fixture = r'''#import "config.typ": settings, resolve-config
+    fixture = r'''#import "config.typ": settings
+#import "template/config.typ": resolve-config
 #import "template/thesis.typ": thesis
-#import "template/common.typ": appendix
+#import "template/thesis.typ": appendix
 #let c = resolve-config((..settings, degree: "DEGREE", edition: "EDITION", output: "thesis", font-mode: "preview",
   author: "PrivateAuthorSentinel", author-en: "PrivateEnglishSentinel", student-id: "PrivateIdSentinel",
   supervisor: "PrivateSupervisorSentinel", committee: ((name: "PrivateCommitteeSentinel", title: "教授", affiliation: "PrivateAffiliationSentinel"),),
@@ -268,7 +270,8 @@ def main():
                 assert abs(words[b] - words[a] - gap) < 0.02
     results["shared_numbering_appendices_privacy_and_fixed_lines"] = True
     empty_source = project / "text-only.typ"
-    empty_source.write_text('''#import "config.typ": settings, resolve-config
+    empty_source.write_text('''#import "config.typ": settings
+#import "template/config.typ": resolve-config
 #import "template/thesis.typ": thesis
 #show: thesis.with(resolve-config((..settings, degree: "master", font-mode: "preview")))
 = 纯文字章节

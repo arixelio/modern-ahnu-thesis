@@ -11,7 +11,7 @@ warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 Full license: licenses/GPL-3.0-or-later.txt
 
 Original example text, illustration, documentation and their arrangement
-(paper.typ, content/, data/, references.bib, examples/, README.md, docs/, fonts/README.md):
+(thesis/content/, thesis/data/, thesis/references.bib, docs/previews/*.pdf, README.md, docs/, fonts/README.md):
 Copyright (C) 2026 modern-ahnu-thesis contributors.
 SPDX-License-Identifier: CC-BY-NC-SA-4.0
 Licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
