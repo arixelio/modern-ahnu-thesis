@@ -65,6 +65,9 @@
     "bibliography-size": "9pt",
     "bibliography-line-height": "14.4pt",
     "header-size": "9pt",
+    "journal-header-mode": "journal",
+    "show-editor": true,
+    "show-journal-metadata": true,
     "header-rule-thickness": "0.5pt",
     "header-rule-gap": "1.5pt",
     "header-gap": "5.5pt",
@@ -103,7 +106,7 @@
     "docs/journal.md"
   ],
   "notes": [
-    "Reconstructed from the user-provided test.pdf; not an official journal template.",
+    "Journal article layout based on a reference publication; not an official journal template.",
     "The 501.601 x 724.508pt page is the actual sample trim, not A4 or ISO B5.",
     "Both font modes require the full Fangzheng ShuSong, Hei, FangSong and Kai GBK fonts in fonts/ or installed locally. Preview uses Nimbus Roman for Latin; strict requires Times New Roman.",
     "No sample article text, images, author identity, QR code, or embedded font subsets are included."

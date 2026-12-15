@@ -4,7 +4,7 @@ version = "0.6.0"
 entrypoint = "template/thesis.typ"
 authors = ["modern-ahnu-thesis contributors"]
 license = "GPL-3.0-or-later"
-description = "安徽师范大学学士与学术硕士论文模板，含期刊文章排版预设"
+description = "Typst templates for Anhui Normal University bachelor and academic master theses, with journal article presets"
 
 [template]
 path = "."

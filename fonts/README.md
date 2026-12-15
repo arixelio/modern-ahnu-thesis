@@ -1,32 +1,44 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0 -->
-# 字体
+# Fonts
 
-本目录不附带字体，不执行下载或安装。可将自己有权使用的字体放在这里；
-字体文件已被 `.gitignore` 排除，发布前也请人工核对。
+Place full font files that you are authorized to use in this directory. Font files
+are excluded from Git and are not distributed with the template. The local build
+script checks font availability without downloading or installing fonts.
 
-- 默认学士严格模式：SimSun、FangSong、SimHei、Times New Roman；默认硕士不要求FangSong；字体角色覆盖后按实际用途检查。
-- 预览模式默认：Noto Serif CJK SC、Noto Sans CJK SC、Libertinus Serif。
-- 数学使用 Typst 自带的 New Computer Modern Math。
-- journal预览与严格模式均采用方正书宋、黑体、仿宋、楷体GBK完整字体；预览西文用Nimbus Roman，严格模式用Times New Roman。字体文件需自行放入本目录，见[期刊预设说明](../docs/journal.md)。
+| Preset | Preview families | Strict families |
+| --- | --- | --- |
+| Bachelor | Noto Serif CJK SC, Noto Sans CJK SC, Libertinus Serif | SimSun, FangSong, SimHei, Times New Roman |
+| Master | Noto Serif CJK SC, Noto Sans CJK SC, Libertinus Serif | SimSun, SimHei, Times New Roman |
+| Journal and journal-lite | FZShuSong-Z01, FZHei-B01, FZFangSong-Z02, FZKai-Z03, Nimbus Roman | Same Chinese families, with Times New Roman for Latin text |
 
-期刊中文字体的文件名与已核对的内部家族名：
+Custom font roles may change the required families. Math uses Typst's embedded
+New Computer Modern Math font. See the [journal guide](../docs/journal.md) for
+Fangzheng font setup. Noto fonts provide preview typography, not exact replacements
+for the strict Chinese families.
 
-| 文件 | 家族名 |
-| --- | --- |
-| 方正书宋_GBK.TTF | FZShuSong-Z01 |
-| 方正黑体_GBK.TTF | FZHei-B01 |
-| 方正仿宋_GBK.TTF | FZFangSong-Z02 |
-| 方正楷体_GBK.TTF | FZKai-Z03 |
+Configure family names in the preset's `fonts` or `preview-fonts` object, or override
+them through `layout` in `config.typ`. File names do not determine family names.
+Inspect the available families with:
 
-字体名称在所选预设JSON的 `fonts` / `preview-fonts` 中调整，也可通过config.typ的layout局部覆盖。可运行 `typst fonts --font-path fonts` 查询字体内部家族名称，
-文件名不能代替内部名称。Noto 的字形不能视为仿宋或宋体的精确替代。
+```sh
+typst fonts --font-path fonts
+```
 
-VS Code / Code OSS 的 Tinymist 预览和导出通过项目的 `.vscode/settings.json`
-读取 `${workspaceFolder}/fonts`。首次添加字体或修改搜索路径后，执行
-`Developer: Reload Window`（开发人员：重新加载窗口），再重新预览或导出。
-直接调用 Typst CLI 时仍须传入 `--font-path fonts`；只把文件放进目录不会自动加载。
+## Editor and command-line builds
 
-本地 `python3 scripts/build.py --font-mode strict` 会先检查配置中的家族是否可用。
-网页版请上传字体，检查编译器字体诊断并目视核验，然后在 `config.typ` 设置
-`font-mode: "strict"`、`fonts-confirmed: true`。
-Typst 源码无法自行枚举全部字体，所以网页版的确认是人工声明，不是自动检测结果。
+The workspace's `.vscode/settings.json` configures Tinymist to search
+`${workspaceFolder}/fonts`. After adding fonts or changing the search path, run
+**Developer: Reload Window**, then refresh the preview or export again.
+Direct Typst CLI calls must include `--font-path fonts`.
+
+For a strict local build, run `python3 scripts/build.py --font-mode strict`.
+For the Typst web app, upload the font files, check compiler diagnostics and the
+rendered output, then set `font-mode: "strict"` and `fonts-confirmed: true`.
+The web confirmation is a manual declaration; the template cannot enumerate
+all fonts available to the compiler.
+
+## GitHub Actions
+
+Additional CI fonts are supplied through the `THESIS_FONTS_URL` Actions secret.
+See the [workflow setup](../README.md#github-actions). Embedded PDF font subsets
+are not suitable replacements for full font files.

@@ -1,9 +1,38 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0 -->
 # journal 期刊文章预设
 
-`journal` 根据用户提供的 `test.pdf` 重建期刊文章版式，按用户要求以《安徽师范大学学报》为默认刊名，英文为Journal of Anhui Normal University。
+## journal-lite 精简预设
+
+`journal-lite` 继承 `journal` 的纸型、双栏、字体及文章内容，所有页面的页眉默认居中显示
+“安徽师范大学”，右侧显示连续页码，下方使用单横线，不显示刊名、卷期或出版日期。
+页码从 `journal.first-page`（默认1）开始；`show-header-page-number: false` 可隐藏页码。
+隐藏DOI、文章编号、中英文引用格式、二维码、中图分类号、文献标志码及责任编辑。
+首页收稿日期、基金与作者简介注释块也默认隐藏，保留题目、作者单位、中英文摘要、关键词、正文及参考文献。
+英文摘要在正文和参考文献之后跨双栏顺排，保留适当间距，不固定在物理页底；空间不足时转至后页。
+默认 `english-placement: "after-body"` 根据人工分栏点和文末位置避开两栏正文；
+末页没有人工分栏点时保留底部放置，避免与自然流入右栏的正文重叠。
+
+在 `config.typ` 中设置 `preset: "journal-lite"`，或运行：
+
+```sh
+python3 scripts/build.py --preset journal-lite
+```
+
+默认输出为 `build/journal-lite-final-article.pdf`。可在 `config.typ` 中设置
+`layout: (journal-header-text: "自定义页眉")` 修改文字。如需所有页眉横线上方都留白，
+可在 `config.typ` 中设置 `layout: (journal-header-mode: "blank", show-header-page-number: false)`。
+`journal-header-mode: "chapter"` 使用章节页眉，`"journal"` 使用原有刊物页眉；
+`show-editor: true` 可重新显示责任编辑，`show-journal-metadata: true` 可恢复刊物元数据区，
+`show-first-notes: true` 可恢复首页收稿日期、基金与作者简介注释块。
+
+Typst原生双栏按先左后右的顺序排版，不自动均衡末页两栏。可在 `config.typ` 中设置
+`layout: (journal-column-break-before: (6,))`，让第6个一级章节从下一栏开始，改善末页留白。
+支持多个章节编号，如 `(4, 6)`；空数组 `()` 取消人工分栏点。只对双栏生效，
+应按实际稿件调整，内容变化后不保证两栏自动等高。英文摘要排在两栏内容下方。
+
+`journal` 提供双栏期刊文章版式，默认刊名为《安徽师范大学学报》，英文为Journal of Anhui Normal University。
 它是独立的期刊文档类别，不生成学位论文封面、目录或答辩材料；不是期刊官方模板。
-交付内容为可复用模板与占位示例，没有复制原文章的正文、图件、作者信息或二维码，也不提供同文重排稿。
+项目包含排版模板和写作示例；参考文章的正文、图件、作者信息及二维码不随项目分发。
 
 ## 使用
 
@@ -64,7 +93,7 @@ python3 scripts/build.py --preset journal --out build/journal.pdf
 ## 出版元数据
 
 在 `config.typ` 的journal字典中逐项填写：中文刊名name、英文刊名name-en、卷号volume、期号issue、
-出版年份year、月份month和英文日期date-en。每个字段均附有中文注释。
+出版年份year、月份month和英文日期date-en。字段用途见配置文件中的英文注释。
 期刊日期独立于学位论文的通用date字段；修改出版年月时，应同步更新英文日期。
 
 `journal.first-page` 控制刊物起始页码，必须是正整数；奇偶页眉按实际刊物页码切换。
@@ -76,7 +105,7 @@ python3 scripts/build.py --preset journal --out build/journal.pdf
 
 ```typst
 journal: (
-  // 保留config.typ已有的其他字段；以下为可修改的示意值。
+  // Keep the other fields in config.typ; these values illustrate a partial override.
   first-page: 17,
   last-page: auto,
   authors: [示例作者#super[1]，另一作者#super[2]],
@@ -124,7 +153,7 @@ journal: (
 使用其他字体版本时，应使用 `typst fonts --font-path fonts` 核对内部家族名，再覆盖fonts并选择strict。
 不会从PDF中抽取嵌入子集充当完整字体，也不自动安装字体或其他依赖。
 
-常用新增参数：
+常用参数：
 
 - 纸型和栏位：page-width、page-height、margin、column-gutter。
 - 刊头：header-size、header-ascent、header-gap、header-rule-thickness、header-rule-gap、masthead-line-height、masthead-gap、masthead-left-width、masthead-right-width。
@@ -139,10 +168,10 @@ journal: (
 ## 验证
 
 ```sh
-python3 scripts/verify_journal.py
 python3 scripts/verify.py
 ```
 
-专项检查覆盖实际纸型、栏起点、15.7pt行距、跨栏图、双语图号和引用、非1起始页码、奇偶页眉、
-首页注释范围、书目到英文摘要的顺序及非法输出拒绝；完整脚本同时回归已有学位论文预设。
+`scripts/verify.py` 检查学位论文预设。期刊预设可分别运行
+`python3 scripts/build.py --preset journal` 和 `python3 scripts/build.py --preset journal-lite`，
+检查编译诊断，并核对双栏、页眉、跨栏图及文末英文摘要的位置。
 验证所用实验工程、测试PDF与缓存写入打印的 `/tmp/modern-ahnu-thesis-*` 任务目录；日常构建PDF统一写入项目的 `build/`。

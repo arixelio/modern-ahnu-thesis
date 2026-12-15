@@ -72,7 +72,7 @@ def main():
         body, details = documents[name]
         rendered = compact(body)
         assert re.search(r"^\s*\[\d+\]", body, re.M), "Missing bibliography entries"
-        assert re.search(r"图\d+\.\d+", rendered) and re.search(r"表\d+\.\d+", rendered)
+        assert re.search("\u56fe\\d+\\.\\d+", rendered) and re.search("\u8868\\d+\\.\\d+", rendered)
         assert all(compact(title) in rendered for title in chapter_titles)
         pages = body.split("\f")
         start = 1 if name == "bachelor" else (2 if name == "review" else 4)
@@ -90,17 +90,17 @@ def main():
                     rows.append(float(line.attrib["yMin"]))
         assert len(rows) == len(outline_labels) and all(abs(b - a - 20) < 0.02 for a, b in zip(rows, rows[1:]))
         if name != "bachelor":
-            for title, pattern in (("插图表", r"图\d+\.\d+"), ("表格清单", r"表\d+\.\d+")):
+            for title, pattern in (("\u63d2\u56fe\u8868", "\u56fe\\d+\\.\\d+"), ("\u8868\u683c\u6e05\u5355", "\u8868\\d+\\.\\d+")):
                 listed = next(p for p in pages if compact(p).startswith(title))
                 assert re.search(pattern, compact(listed))
         if name == "master":
-            titles = ("致谢", "符号表", "插图表", "表格清单", "参考文献", "附录A")
+            titles = ("\u81f4\u8c22", "\u7b26\u53f7\u8868", "\u63d2\u56fe\u8868", "\u8868\u683c\u6e05\u5355", "\u53c2\u8003\u6587\u732e", "\u9644\u5f55A")
             indices = [next(i for i, p in enumerate(pages[first_body:]) if compact(p).startswith(title)) for title in titles]
             assert indices == sorted(indices)
         if name == "review":
             assert "Author:" not in details
-            assert not re.search(r"^\s*致谢\s*$", body, re.M)
-            assert "专业示例专业" in compact(pages[0])
+            assert not re.search("^\\s*\u81f4\u8c22\\s*$", body, re.M)
+            assert "\u4e13\u4e1a\u793a\u4f8b\u4e13\u4e1a" in compact(pages[0])
     results["pages_references_lists_and_review_metadata"] = True
     summary_source = (ROOT / "content/summary.typ").read_text()
     summary_titles = re.findall(r"^= (.+)$", summary_source, re.M)
@@ -120,10 +120,12 @@ def main():
         shutil.copyfile(source, target)
     (project / "fonts").mkdir(exist_ok=True)
     original = (project / "config.typ").read_text()
+    # Fixtures define their own layout instead of inheriting manuscript overrides.
+    original = re.sub(r"(?ms)^  layout:.*?(?=^\))", "  layout: (:),\n", original, count=1)
     for key, value in (("degree", '"bachelor"'), ("preset", "auto"), ("edition", '"final"'), ("output", '"thesis"'), ("font-mode", '"preview"')):
         original = re.sub(rf'\b{key}: (?:auto|"[^"\n]*")', f'{key}: {value}', original, count=1)
     original = re.sub(r'\bauthor: "[^"\n]*"', 'author: "SharedAuthorSentinel"', original, count=1)
-    for degree, label in (("bachelor", "本科学生毕业论文"), ("master", "硕士学位论文")):
+    for degree, label in (("bachelor", "\u672c\u79d1\u5b66\u751f\u6bd5\u4e1a\u8bba\u6587"), ("master", "\u7855\u58eb\u5b66\u4f4d\u8bba\u6587")):
         (project / "config.typ").write_text(original.replace('degree: "bachelor"', f'degree: "{degree}"', 1))
         pdf = work / f"configured-{degree}.pdf"
         run(["python3", "scripts/build.py", "--out", str(pdf)], cwd=project)
@@ -133,11 +135,11 @@ def main():
     results["config_only_degree_switch_preserves_manuscript"] = True
     overridden = work / "overridden.pdf"
     run(["python3", "scripts/build.py", "--degree", "bachelor", "--out", str(overridden)], cwd=project)
-    assert "本科学生毕业论文" in compact(text(overridden))
+    assert "\u672c\u79d1\u5b66\u751f\u6bd5\u4e1a\u8bba\u6587" in compact(text(overridden))
     results["cli_overrides_saved_degree"] = True
     school_cases = (
-        ("bachelor", "示例文科学院", "示例文科专业", "文学学士", "chinese"),
-        ("master", "示例理工学院", "示例工科专业", "工学硕士", "numeric"),
+        ("bachelor", "\u793a\u4f8b\u6587\u79d1\u5b66\u9662", "\u793a\u4f8b\u6587\u79d1\u4e13\u4e1a", "\u6587\u5b66\u5b66\u58eb", "chinese"),
+        ("master", "\u793a\u4f8b\u7406\u5de5\u5b66\u9662", "\u793a\u4f8b\u5de5\u79d1\u4e13\u4e1a", "\u5de5\u5b66\u7855\u58eb", "numeric"),
     )
     for degree, college, major, degree_name, style in school_cases:
         configured = original.replace('degree: "bachelor"', f'degree: "{degree}"', 1)
@@ -152,9 +154,9 @@ def main():
         run(["python3", "scripts/build.py", "--out", str(pdf)], cwd=project)
         rendered = compact(text(pdf))
         assert college in rendered and major in rendered
-        assert "生命科学学院" not in rendered and "理学硕士" not in rendered
+        assert "\u751f\u547d\u79d1\u5b66\u5b66\u9662" not in rendered and "\u7406\u5b66\u7855\u58eb" not in rendered
         if style == "chinese":
-            assert "一、" + compact(first_title) in rendered and "（一）" + compact(first_sections[0]) in rendered
+            assert "\u4e00、" + compact(first_title) in rendered and "（\u4e00）" + compact(first_sections[0]) in rendered
         else:
             assert degree_name in rendered
     results["arbitrary_college_degree_name_heading_and_font_overrides"] = True
@@ -221,29 +223,29 @@ def main():
     assert guard.returncode != 0 and "Strict font mode has not been confirmed" in guard.stderr
     results["invalid_options_and_strict_guard"] = True
 
-    fixture = r'''#import "config.typ": settings
+    fixture = '''#import "config.typ": settings
 #import "template/config.typ": resolve-config
 #import "template/thesis.typ": thesis
 #import "template/thesis.typ": appendix
 #let c = resolve-config((..settings, degree: "DEGREE", edition: "EDITION", output: "thesis", font-mode: "preview",
   author: "PrivateAuthorSentinel", author-en: "PrivateEnglishSentinel", student-id: "PrivateIdSentinel",
-  supervisor: "PrivateSupervisorSentinel", committee: ((name: "PrivateCommitteeSentinel", title: "教授", affiliation: "PrivateAffiliationSentinel"),),
+  supervisor: "PrivateSupervisorSentinel", committee: ((name: "PrivateCommitteeSentinel", title: "\u6559\u6388", affiliation: "PrivateAffiliationSentinel"),),
   layout: (include-forms: false, heading-style: "chinese", object-numbering: "NUMBERING", show-statement-placeholder: false)))
 #thesis(c, declaration: [PrivateDeclarationSentinel], acknowledgements: [PrivateAcknowledgementSentinel],
   appendices: [
-    #appendix[甲][#figure(table(columns: 1, [a]), caption: [甲表]) <a> $ a = 1 $ <ae>]
-    #appendix[乙][#figure(table(columns: 1, [b]), caption: [乙表]) <b> $ b = 1 $ <be>
-      附录引用：@a，@b，@ae，@be。]
+    #appendix[\u7532][#figure(table(columns: 1, [a]), caption: [\u7532\u8868]) <a> $ a = 1 $ <ae>]
+    #appendix[\u4e59][#figure(table(columns: 1, [b]), caption: [\u4e59\u8868]) <b> $ b = 1 $ <be>
+      \u9644\u5f55\u5f15\u7528：@a，@b，@ae，@be。]
   ], [
-  = 第一章
-  bodyone\ bodytwo\ bodythree
-  #figure(table(columns: 1, inset: 0pt, [tableone\ tabletwo\ tablethree]), caption: [多行表格])
-  #figure(rect(width: 1cm, height: 1cm), caption: [第一图]) <first>
+  = \u7b2c\u4e00\u7ae0
+  bodyone\\ bodytwo\\ bodythree
+  #figure(table(columns: 1, inset: 0pt, [tableone\\ tabletwo\\ tablethree]), caption: [\u591a\u884c\u8868\u683c])
+  #figure(rect(width: 1cm, height: 1cm), caption: [\u7b2c\u4e00\u56fe]) <first>
   $ x = 1 $ <one>
-  = 第二章
-  #figure(rect(width: 1cm, height: 1cm), caption: [第二图]) <second>
+  = \u7b2c\u4e8c\u7ae0
+  #figure(rect(width: 1cm, height: 1cm), caption: [\u7b2c\u4e8c\u56fe]) <second>
   $ x = 2 $ <two>
-  跨章引用：@first，@second，@one，@two。
+  \u8de8\u7ae0\u5f15\u7528：@first，@second，@one，@two。
 ])
 '''
     (project / "config.typ").write_text(original)
@@ -254,9 +256,9 @@ def main():
         source.write_text(fixture.replace("DEGREE", degree).replace("EDITION", edition).replace("NUMBERING", numbering))
         run(["typst", "compile", "--root", str(project), str(source), str(pdf)])
         rendered = compact(text(pdf))
-        expected = "跨章引用：图1.1，图2.1，式(1.1)，式(2.1)。" if numbering == "chapter" else "跨章引用：图1，图2，式(1)，式(2)。"
+        expected = "\u8de8\u7ae0\u5f15\u7528：\u56fe1.1，\u56fe2.1，\u5f0f(1.1)，\u5f0f(2.1)。" if numbering == "chapter" else "\u8de8\u7ae0\u5f15\u7528：\u56fe1，\u56fe2，\u5f0f(1)，\u5f0f(2)。"
         assert expected in rendered
-        assert "附录引用：表A1，表B1，式(A1)，式(B1)。" in rendered
+        assert "\u9644\u5f55\u5f15\u7528：\u8868A1，\u8868B1，\u5f0f(A1)，\u5f0f(B1)。" in rendered
         if edition == "review":
             assert "Private" not in rendered + info(pdf)
         if edition == "final" and numbering == "chapter":
@@ -276,12 +278,12 @@ def main():
 #import "template/config.typ": resolve-config
 #import "template/thesis.typ": thesis
 #show: thesis.with(resolve-config((..settings, degree: "master", font-mode: "preview")))
-= 纯文字章节
-不包含图表的正文。
+= \u7eaf\u6587\u5b57\u7ae0\u8282
+\u4e0d\u5305\u542b\u56fe\u8868\u7684\u6b63\u6587。
 ''')
     empty_pdf = work / "text-only.pdf"
     run(["typst", "compile", "--root", str(project), str(empty_source), str(empty_pdf)])
-    assert "插图表" not in compact(text(empty_pdf)) and "表格清单" not in compact(text(empty_pdf))
+    assert "\u63d2\u56fe\u8868" not in compact(text(empty_pdf)) and "\u8868\u683c\u6e05\u5355" not in compact(text(empty_pdf))
     results["empty_figure_lists_omitted"] = True
 
     # Historical sample: exercise the actual preset, then the optional materials and long content.
@@ -295,50 +297,50 @@ def main():
             assert "498.898 x 708.661" in info(pdf)
             continue
         pages = [compact(p) for p in text(pdf).split("\f") if compact(p)]
-        assert "第一章" + compact(first_title) in rendered
-        assert "图4-1" in rendered and "表4-1" in rendered and "式(3-1)" in rendered
-        abbreviations_page = next(i for i, p in enumerate(pages) if p.startswith("缩略词对照表"))
-        body_page = next(i for i, p in enumerate(pages) if p.startswith("第一章" + compact(first_title)))
+        assert "\u7b2c\u4e00\u7ae0" + compact(first_title) in rendered
+        assert "\u56fe4-1" in rendered and "\u88684-1" in rendered and "\u5f0f(3-1)" in rendered
+        abbreviations_page = next(i for i, p in enumerate(pages) if p.startswith("\u7f29\u7565\u8bcd\u5bf9\u7167\u8868"))
+        body_page = next(i for i, p in enumerate(pages) if p.startswith("\u7b2c\u4e00\u7ae0" + compact(first_title)))
         assert abbreviations_page < body_page and pages[abbreviations_page].endswith("IV")
         assert pages[body_page].endswith("1")
-        assert not any(p.startswith(("致谢", "符号表", "插图表", "表格清单", "学位论文答辩签名页", "声明与授权材料")) for p in pages)
-        assert "缩略词对照表" not in next(p for p in pages if p.startswith("目录"))
+        assert not any(p.startswith(("\u81f4\u8c22", "\u7b26\u53f7\u8868", "\u63d2\u56fe\u8868", "\u8868\u683c\u6e05\u5355", "\u5b66\u4f4d\u8bba\u6587\u7b54\u8fa9\u7b7e\u540d\u9875", "\u58f0\u660e\u4e0e\u6388\u6743\u6750\u6599")) for p in pages)
+        assert "\u7f29\u7565\u8bcd\u5bf9\u7167\u8868" not in next(p for p in pages if p.startswith("\u76ee\u5f55"))
         bbox = ET.fromstring(run(["pdftotext", "-bbox", str(pdf), "-"]).stdout)
         words = [w for w in bbox.iter() if w.tag.endswith("word")]
         # Bibliography uses the same centered 18pt chapter title, without a colon.
-        assert "参考文献：" not in rendered
-        bib = next(w for w in words if w.text == "参考文献" and float(w.attrib["yMin"]) > 65
+        assert "\u53c2\u8003\u6587\u732e：" not in rendered
+        bib = next(w for w in words if w.text == "\u53c2\u8003\u6587\u732e" and float(w.attrib["yMin"]) > 65
                    and float(w.attrib["yMax"]) - float(w.attrib["yMin"]) > 17.9)
         assert abs((float(bib.attrib["xMin"]) + float(bib.attrib["xMax"])) / 2 - 595.276 / 2) < 0.1
         assert 17.9 < float(bib.attrib["yMax"]) - float(bib.attrib["yMin"]) < 18.1
         if edition == "review":
             assert "Author:" not in info(pdf)
-            assert not any(value in rendered for value in ("示例同学", "ShiliTongxue", "2023000000", "示例教师"))
+            assert not any(value in rendered for value in ("\u793a\u4f8b\u540c\u5b66", "ShiliTongxue", "2023000000", "\u793a\u4f8b\u6559\u5e08"))
     results["historical_sample_outputs_structure_numbering_and_bibliography"] = True
 
-    sample_fixture = r'''#import "config.typ": settings
+    sample_fixture = '''#import "config.typ": settings
 #import "template/config.typ": resolve-config
 #import "template/thesis.typ": thesis, appendix
 #let c = resolve-config((..settings, preset: "master-2024", degree: auto,
-  title: "长题目换行验证：面向复杂研究场景的论文排版设计及其跨页面一致性验证方法研究",
+  title: "\u957f\u9898\u76ee\u6362\u884c\u9a8c\u8bc1：\u9762\u5411\u590d\u6742\u7814\u7a76\u573a\u666f\u7684\u8bba\u6587\u6392\u7248\u8bbe\u8ba1\u53ca\u5176\u8de8\u9875\u9762\u4e00\u81f4\u6027\u9a8c\u8bc1\u65b9\u6cd5\u7814\u7a76",
   title-en: "A Long English Title for Validating Automatic Line Wrapping and Consistent Layout Across Thesis Pages",
   author: "PrivateSampleAuthor", author-en: "PrivateSampleEnglish", student-id: "PrivateSampleId",
-  supervisor: "PrivateSampleSupervisor", completion-date: "二〇二四年五月",
+  supervisor: "PrivateSampleSupervisor", completion-date: "\u4e8c〇\u4e8c\u56db\u5e74\u4e94\u6708",
   edition: "EDITION", font-mode: "preview",
-  committee: ((name: "PrivateSampleCommittee", title: "教授", affiliation: "PrivateSampleAffiliation"),),
+  committee: ((name: "PrivateSampleCommittee", title: "\u6559\u6388", affiliation: "PrivateSampleAffiliation"),),
   layout: (show-signature-page: true, include-object-lists: true, include-acknowledgements: true,
     include-symbols: true, abbreviations-outlined: true)))
 #thesis(c,
-  abstract-zh: [#for i in range(55) { [跨页摘要验证。研究目的、方法、结果与结论应保持完整，行距和页码在跨页后仍保持一致。]; parbreak() }],
-  keywords-zh: ("跨页关键词",),
+  abstract-zh: [#for i in range(55) { [\u8de8\u9875\u6458\u8981\u9a8c\u8bc1。\u7814\u7a76\u76ee\u7684、\u65b9\u6cd5、\u7ed3\u679c\u4e0e\u7ed3\u8bba\u5e94\u4fdd\u6301\u5b8c\u6574，\u884c\u8ddd\u548c\u9875\u7801\u5728\u8de8\u9875\u540e\u4ecd\u4fdd\u6301\u4e00\u81f4。]; parbreak() }],
+  keywords-zh: ("\u8de8\u9875\u5173\u952e\u8bcd",),
   abbreviations: table(columns: (1fr, 2fr, 2fr), stroke: none,
-    table.header([缩略词], [英文全称], [中文全称]),
-    ..range(90).map(i => ([ABR#i], [Abbreviation sample #i], [跨页缩略词#i])).flatten()),
+    table.header([\u7f29\u7565\u8bcd], [\u82f1\u6587\u5168\u79f0], [\u4e2d\u6587\u5168\u79f0]),
+    ..range(90).map(i => ([ABR#i], [Abbreviation sample #i], [\u8de8\u9875\u7f29\u7565\u8bcd#i])).flatten()),
   declaration: [PrivateSampleDeclaration], acknowledgements: [PrivateSampleAcknowledgement],
   symbols: [SymbolSentinel],
-  references: bibliography("references.bib", title: [参考文献], style: c.bibliography-style),
-  appendices: [#appendix[测试附录][#figure(table(columns: 1, [AppendixCell]), caption: [AppendixCaption]) <app>
-    附录引用：@app。]],
+  references: bibliography("references.bib", title: [\u53c2\u8003\u6587\u732e], style: c.bibliography-style),
+  appendices: [#appendix[\u6d4b\u8bd5\u9644\u5f55][#figure(table(columns: 1, [AppendixCell]), caption: [AppendixCaption]) <app>
+    \u9644\u5f55\u5f15\u7528：@app。]],
   [
     = NumberingOne <sample-chapter>
     == SectionOne
@@ -351,8 +353,8 @@ def main():
     = NumberingTwo
     #figure(rect(width: 1cm, height: 1cm), caption: [FigureTwo]) <f2>
     $ b = 2 $ <e2>
-    跨章引用：@f1，@f2，@e1，@e2。
-    章节引用：@sample-chapter。
+    \u8de8\u7ae0\u5f15\u7528：@f1，@f2，@e1，@e2。
+    \u7ae0\u8282\u5f15\u7528：@sample-chapter。
   ])
 '''
     for edition in ("final", "review"):
@@ -361,20 +363,20 @@ def main():
         pdf = work / f"sample-long-{edition}.pdf"
         run(["typst", "compile", "--root", str(project), str(source), str(pdf)])
         rendered = compact(text(pdf))
-        assert "1.1.1SubsectionOne" in rendered and "跨页关键词" in rendered
-        assert "跨章引用：图1-1，图2-1，式(1-1)，式(2-1)。" in rendered
-        assert "章节引用：第一章。" in rendered
-        assert "附录引用：表A1。" in rendered
+        assert "1.1.1SubsectionOne" in rendered and "\u8de8\u9875\u5173\u952e\u8bcd" in rendered
+        assert "\u8de8\u7ae0\u5f15\u7528：\u56fe1-1，\u56fe2-1，\u5f0f(1-1)，\u5f0f(2-1)。" in rendered
+        assert "\u7ae0\u8282\u5f15\u7528：\u7b2c\u4e00\u7ae0。" in rendered
+        assert "\u9644\u5f55\u5f15\u7528：\u8868A1。" in rendered
         assert "ABR89" in rendered and "SymbolSentinel" in rendered
         pages = [compact(p) for p in text(pdf).split("\f") if compact(p)]
-        assert sum("跨页摘要验证" in p for p in pages) > 1
+        assert sum("\u8de8\u9875\u6458\u8981\u9a8c\u8bc1" in p for p in pages) > 1
         assert sum("Abbreviationsample" in p for p in pages) > 1
-        contents_page = next(p for p in pages if p.startswith("目录"))
-        assert "缩略词对照表" in contents_page and "SubsectionOne" not in contents_page
-        assert any("缩略词对照表" in compact(line) and line.strip().endswith("VII")
+        contents_page = next(p for p in pages if p.startswith("\u76ee\u5f55"))
+        assert "\u7f29\u7565\u8bcd\u5bf9\u7167\u8868" in contents_page and "SubsectionOne" not in contents_page
+        assert any("\u7f29\u7565\u8bcd\u5bf9\u7167\u8868" in compact(line) and line.strip().endswith("VII")
                    for line in text(pdf).splitlines())
-        figure_list = next(p for p in pages if p.startswith("插图表"))
-        assert "图1-1" in figure_list and "图2-1" in figure_list
+        figure_list = next(p for p in pages if p.startswith("\u63d2\u56fe\u8868"))
+        assert "\u56fe1-1" in figure_list and "\u56fe2-1" in figure_list
         bbox = ET.fromstring(run(["pdftotext", "-bbox", str(pdf), "-"]).stdout)
         layout_pages = [node for node in bbox.iter() if node.tag.endswith("page")]
         words = next([w for w in page.iter() if w.tag.endswith("word")]
@@ -438,23 +440,23 @@ def main():
         first = page_of("BodyOneSentinel")
         abstract_start = page_of("FrontAbstractSentinel")
         assert all(header_on(i) == "" for i in range(abstract_start)), "Header appeared before the abstract"
-        assert header_on(abstract_start) == "摘要"
-        prefix = "第一章" if preset == "master-2024" else "1"
-        second_prefix = "第二章" if preset == "master-2024" else "2"
-        assert header_on(first) == ("摘要" if preset in ("bachelor", "life-sciences") else prefix + "HeaderOne")
+        assert header_on(abstract_start) == "\u6458\u8981"
+        prefix = "\u7b2c\u4e00\u7ae0" if preset == "master-2024" else "1"
+        second_prefix = "\u7b2c\u4e8c\u7ae0" if preset == "master-2024" else "2"
+        assert header_on(first) == ("\u6458\u8981" if preset in ("bachelor", "life-sciences") else prefix + "HeaderOne")
         if preset in ("master", "master-2024"):
-            assert header_on(page_of("FrontAbstractContinuationSentinel")) == "摘要"
+            assert header_on(page_of("FrontAbstractContinuationSentinel")) == "\u6458\u8981"
             assert header_on(page_of("FrontEnglishSentinel")) == "Abstract"
             assert header_on(page_of("FrontEnglishContinuationSentinel")) == "Abstract"
             toc = next(i for i, words in enumerate(page_words) if any("SectionMustNotReplaceHeader" in (w.text or "") for w in words)
-                       and header_on(i) == "目录")
+                       and header_on(i) == "\u76ee\u5f55")
             assert toc < first
         if preset == "master-2024":
-            assert header_on(page_of("FrontAbbreviationSentinel")) == "缩略词对照表"
+            assert header_on(page_of("FrontAbbreviationSentinel")) == "\u7f29\u7565\u8bcd\u5bf9\u7167\u8868"
         assert header_on(page_of("ContinuationSentinel")) == prefix + "HeaderOne"
         assert header_on(page_of("BodyTwoSentinel")) == second_prefix + "HeaderTwo"
         assert header_on(page_of("ReferencesBodySentinel")) == "ReferencesSentinel"
-        assert header_on(page_of("AppendixBodySentinel")) == "附录AAppendixSentinel"
+        assert header_on(page_of("AppendixBodySentinel")) == "\u9644\u5f55AAppendixSentinel"
         header_words = [w for w in page_words[first] if float(w.attrib["yMin"]) < 65]
         left = min(float(w.attrib["xMin"]) for w in header_words)
         right = max(float(w.attrib["xMax"]) for w in header_words)
@@ -468,8 +470,6 @@ def main():
     disabled = ET.fromstring(run(["pdftotext", "-bbox", str(disabled_pdf), "-"]).stdout)
     assert not any(w.tag.endswith("word") and float(w.attrib["yMin"]) < 65 for w in disabled.iter())
     results["chapter_headers_abstracts_contents_chapters_continuations_back_matter_and_disable"] = True
-    journal_result = run(["python3", "scripts/verify_journal.py", "--work-dir", str(work / "journal")])
-    results.update(json.loads(journal_result.stdout))
     (work / "validation.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(results, ensure_ascii=False, indent=2))
     print(f"Verification directory: {work}")

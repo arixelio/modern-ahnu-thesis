@@ -17,14 +17,14 @@
 学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目分别位于根目录的 `content/`、`data/` 和 `references.bib`。
 
 ```sh
-# 默认按硕士配置编译主论文；--edition 可覆盖配置
-python3 scripts/build.py --degree master
-python3 scripts/build.py --degree master --edition final
-python3 scripts/build.py --degree master --edition review
-python3 scripts/build.py --degree master --output summary
+# Build the master preset; --edition overrides the saved edition.
+python3 scripts/build.py --preset master
+python3 scripts/build.py --preset master --edition final
+python3 scripts/build.py --preset master --edition review
+python3 scripts/build.py --preset master --output summary
 
-# 具备合法规范字体后使用严格模式
-python3 scripts/build.py --degree master --font-mode strict
+# Use strict mode after providing the required licensed fonts.
+python3 scripts/build.py --preset master --font-mode strict
 ```
 
 默认PDF位于 `build/<preset>-<edition>-<output>.pdf`，目录自动创建。
@@ -32,16 +32,16 @@ python3 scripts/build.py --degree master --font-mode strict
 用 `--out` 指定输出路径，例如：
 
 ```sh
-python3 scripts/build.py --degree master --edition review --out build/review.pdf
+python3 scripts/build.py --preset master --edition review --out build/review.pdf
 ```
 
 不使用Python也可直接编译：
 
 ```sh
 mkdir -p build
-typst compile --root . --font-path fonts --input degree=master main.typ build/master-final-thesis.pdf
-typst compile --root . --font-path fonts --input degree=master --input edition=review main.typ build/master-review-thesis.pdf
-typst compile --root . --font-path fonts --input degree=master --input output=summary main.typ build/master-final-summary.pdf
+typst compile --root . --font-path fonts --input preset=master main.typ build/master-final-thesis.pdf
+typst compile --root . --font-path fonts --input preset=master --input edition=review main.typ build/master-review-thesis.pdf
+typst compile --root . --font-path fonts --input preset=master --input output=summary main.typ build/master-final-summary.pdf
 ```
 
 严格模式直接调用Typst时，需在核验字体后传入 `--input font-mode=strict --input fonts-confirmed=true`。
@@ -55,7 +55,7 @@ typst compile --root . --font-path fonts --input degree=master --input output=su
 在 `config.typ` 设置 `preset: "master"`、`degree: auto`，并选择 `edition: "final"` 或 `"review"`。
 详细摘要将 `output` 改为 `"summary"`，主文件保持不变。不需要外部Typst包或Python。
 上传有权使用的字体并核验诊断后，才可设置严格模式及 `fonts-confirmed: true`。
-本次没有登录网页版实际验证，需检查网页编译器版本与字体环境。
+网页版的编译器版本与字体可用性需在目标项目中核对。
 
 ## 正式版结构
 
@@ -72,7 +72,7 @@ typst compile --root . --font-path fonts --input degree=master --input output=su
 章节默认换页，章标题小二18pt宋体加粗，节标题四号14pt黑体；
 正文小四12pt宋体，图表题五号10.5pt加粗。
 普通正文20pt、表内多行文本15pt基线间距已实际测量验证。
-从摘要开始显示当前章节名加0.75pt横线页眉，章首页和续页相同；这是用户选择的样式，见[章页眉说明](chapter-headers.md)。
+从摘要开始显示当前章节名加0.75pt横线页眉，章首页和续页相同；这是可配置的模板样式，见[章页眉说明](chapter-headers.md)。
 三级标题、页码分段、章换页和引用标准等尚待官方2025样式确认。
 排版数据位于presets/master.json，可继承为学院或个人JSON预设，见 [预设说明](presets.md)。
 

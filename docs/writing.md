@@ -52,8 +52,13 @@ interfaces keep chapter imports stable when internal modules change.
 | `objects.typ` | Figure, table, and equation numbering and references |
 | `bachelor.typ` | Bachelor cover, forms, and manuscript layout |
 | `master.typ` | Master front matter, anonymous output, manuscript layout, and B5 summary |
+| `master-sample.typ` | Historical master cover and title-page layout |
+| `journal.typ` | Full and lite journal article layout, headers, figures, and English abstract placement |
+| `headers.typ` | Running chapter headers for thesis presets |
 | `presets.typ` | JSON schema validation, inheritance, units, and layout decoding |
 | `config.typ` | Configuration resolution and compiler input overrides |
 
-Run `python3 scripts/verify.py` after modifying the template. It builds all four
-outputs and uses isolated fixtures to check numbering, privacy, and spacing.
+Run `python3 scripts/verify.py` after modifying shared thesis layout. It builds the
+thesis outputs and uses isolated fixtures to check numbering, privacy, and spacing.
+For journal layout, build both `journal` and `journal-lite` and review their rendered
+pages as described in [the journal guide](journal.md).

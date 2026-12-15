@@ -2,7 +2,7 @@
 # JSON预设
 
 JSON文件是排版参数的唯一默认数据源；模板中不再维护另一份Typst预设字典。
-内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json、journal.json。
+内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json、journal.json和journal-lite.json。
 其中[2024硕士样本预设](master-2024.md)继承master，作为历史实物版式选项，不代表官方现行格式。
 
 ## 格式
@@ -68,7 +68,7 @@ Schema会阻止错误单位，加载器不会将字符串交给eval。
 （如 `/assets/branding/ahnu-wordmark-zh.pdf`），通过 `cover-school-image-width` 设置显示宽度，默认7cm、保持原始宽高比。
 本科、生科院、硕士正式与匿名版均在外封面顶部居中显示；内封、标题页保留文字校名，评审表和B5摘要不添加校名图片。
 
-所有内置预设从摘要开始默认显示“当前章节名＋下方横线”页眉，参照USTC模板的视觉组织，并非安徽师范大学官方格式要求。
+学位论文预设从摘要开始默认显示“当前章节名＋下方横线”页眉，这是可配置的模板样式，并非安徽师范大学官方格式要求。
 页眉默认10.5pt，距纸张上边缘约1.5cm，文字与横线间隔4pt，线宽0.75pt；横线与正文等宽。
 `header-top` 表示页眉顶部位置，而不是正文顶部位置；正文边距仍由margin控制。
 在 `config.typ` 的layout设置 `show-chapter-header: false` 可关闭。细节与验证范围见[章页眉说明](chapter-headers.md)。
@@ -82,7 +82,7 @@ outline-gap是目录条目之间的额外距离，默认0pt；正文与目录行
 新预设不会自动安装字体，不会改写正文或图像中的身份信息，也不代表其参数已经符合官方要求。
 
 封面结构、页面顺序等仍由Typst渲染器负责，JSON负责已暴露的参数；特殊学院结构需要补充渲染逻辑。
-修改内置“标准”参数前，应记录官方来源、年份和适用范围。旧规范、用户偏好和待核实值不可混写为官方确认值。
+修改内置“标准”参数前，应记录官方来源、年份和适用范围。旧规范、自定义样式和待核实值不可混写为官方确认值。
 
 `journal` 为独立文档类别，默认输出article，采用自定义纸型、双栏和文末英文摘要；新增参数见[期刊说明](journal.md)。
 统一配置的 `output: auto` 按预设选择thesis/article；summary只适用于硕士。

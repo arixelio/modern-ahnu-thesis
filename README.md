@@ -2,13 +2,13 @@
 # modern-ahnu-thesis
 
 An unofficial Anhui Normal University thesis template for Typst, supporting
-bachelor’s and academic master’s theses, plus a [journal article preset](docs/journal.md). Tested with Typst 0.15.1; no external
+bachelor’s and academic master’s theses, plus [journal article presets](docs/journal.md). Tested with Typst 0.15.1; no external
 Typst packages required.
 
 ## Start writing
 
 1. Choose **Use this template** on GitHub to create your thesis repository, or download the project.
-2. Edit [`config.typ`](config.typ): fill in your details and choose a preset (`bachelor`, `master`, `master-2024`, `life-sciences`, or `journal`).
+2. Edit [`config.typ`](config.typ): fill in your details and choose a preset (`bachelor`, `master`, `master-2024`, `life-sciences`, `journal`, or `journal-lite`).
 3. Fill in the chapter skeletons and syntax examples in [`content/`](content/), add your data to [`data/`](data/), and update [`references.bib`](references.bib).
 4. Compile [`main.typ`](main.typ). It controls the order of the thesis sections.
 
@@ -43,7 +43,9 @@ Core modules are organized by responsibility in [`template/`](template/), with
 See the [writing guide](docs/writing.md), [preset customization](docs/presets.md), the [master’s guide](docs/master.md),
 and the [compliance checklist](docs/compliance.md).
 The optional [2024 master's sample preset](docs/master-2024.md) reconstructs a historical thesis layout; it is not an official submission standard.
-The `journal` preset reconstructs the supplied PDF layout with Anhui Normal University journal branding. All presets share `content/` and `references.bib`; publication metadata lives in `config.typ`.
+The `journal` preset provides publication metadata and journal branding; `journal-lite`
+provides a simpler article layout without publication metadata. All presets share
+`content/` and `references.bib`; document metadata lives in `config.typ`.
 
 Check your program’s requirements before submission. Doctoral and professional
 master’s formats are not fully supported. Replace all placeholders, syntax examples, and fictional bibliography entries.
@@ -66,7 +68,8 @@ containing the full `.ttf`, `.otf`, or `.ttc` files you are authorized to use.
 These files are loaded temporarily and are not included in the PDF artifact.
 Secrets are unavailable to fork pull requests; such builds fail if required fonts
 are missing. CI does not substitute fonts or run the full layout verification suite.
-No local tools or system packages are installed by adding this workflow.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for documentation conventions and validation.
 
 Code and presets: **GPL-3.0-or-later**. Original examples and documentation:
 **CC BY-NC-SA 4.0**. See [LICENSE](LICENSE).

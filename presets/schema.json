@@ -537,13 +537,37 @@
           "enum": [
             "auto",
             "top",
-            "bottom"
+            "bottom",
+            "after-body"
           ]
         },
         "journal-columns": {
           "type": "integer",
           "minimum": 1,
           "maximum": 2
+        },
+        "journal-column-break-before": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "journal-header-mode": {
+          "type": "string",
+          "enum": ["journal", "chapter", "blank", "custom"]
+        },
+        "journal-header-text": {
+          "type": "string"
+        },
+        "show-header-page-number": {
+          "type": "boolean"
+        },
+        "show-editor": {
+          "type": "boolean"
+        },
+        "show-journal-metadata": {
+          "type": "boolean"
         },
         "header-ascent": {
           "$ref": "#/$defs/absolute-length"

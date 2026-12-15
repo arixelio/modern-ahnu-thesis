@@ -35,7 +35,7 @@
     "assets/branding/ahnu-wordmark-zh.pdf"
   ],
   "notes": [
-    "Historical layout reconstructed from the user-supplied 2024 thesis PDF; not an official university preset or evidence of current compliance.",
+    "Historical layout based on a 2024 thesis reference; not an official university preset or evidence of current compliance.",
     "The school name uses the separately supplied vector PDF. No personal data, CNKI watermark, unexplained page-number gaps, or inconsistent header rules are copied from the thesis sample.",
     "Signature, statement placeholder, acknowledgements, symbols, and object lists are disabled to match the observed file. Enable required materials for your submission; an explicitly supplied declaration is still rendered in the final edition.",
     "Front matter uses continuous Roman numbering from the Chinese abstract, rather than reproducing the sample gaps. Exact fonts require strict mode and licensed fonts.",
