@@ -51,5 +51,22 @@ master’s formats are not fully supported. Replace all placeholders, syntax exa
 
 Maintainers: run `python3 scripts/verify.py` to verify builds and layout behavior.
 
+## GitHub Actions
+
+The [Build PDFs workflow](.github/workflows/build.yml) runs on pushes, pull requests,
+and manual dispatch. It uses Typst 0.15.1 and runs `python3 scripts/build.py`
+with no overrides: the preset, edition, output type, and font mode all follow
+`config.typ`. The resulting PDF in `build/` is uploaded as the `thesis-pdf`
+artifact (retained for 14 days).
+
+CI downloads Noto CJK and Nimbus Roman fonts to `/tmp/modern-ahnu-thesis-ci-*`.
+For additional fonts, such as the configured Fangzheng or Times New Roman fonts,
+set the repository Actions secret `THESIS_FONTS_URL` to a downloadable ZIP archive
+containing the full `.ttf`, `.otf`, or `.ttc` files you are authorized to use.
+These files are loaded temporarily and are not included in the PDF artifact.
+Secrets are unavailable to fork pull requests; such builds fail if required fonts
+are missing. CI does not substitute fonts or run the full layout verification suite.
+No local tools or system packages are installed by adding this workflow.
+
 Code and presets: **GPL-3.0-or-later**. Original examples and documentation:
 **CC BY-NC-SA 4.0**. See [LICENSE](LICENSE).

@@ -1,0 +1,105 @@
+name: Build PDFs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdfs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TYPST_IGNORE_SYSTEM_FONTS: 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Prepare temporary directories
+        run: |
+          task_dir=$(mktemp -d /tmp/modern-ahnu-thesis-ci-XXXXXX)
+          mkdir -p "$task_dir/fonts" "$task_dir/tools" "$task_dir/packages"
+          echo "THESIS_CI_TEMP=$task_dir" >> "$GITHUB_ENV"
+          echo "TYPST_PACKAGE_CACHE_PATH=$task_dir/packages" >> "$GITHUB_ENV"
+          echo "Temporary directory: $task_dir"
+
+      - name: Set up Typst
+        run: |
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 \
+            "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz" \
+            --output "$THESIS_CI_TEMP/typst.tar.xz"
+          tar -xJf "$THESIS_CI_TEMP/typst.tar.xz" --strip-components=1 -C "$THESIS_CI_TEMP/tools"
+          "$THESIS_CI_TEMP/tools/typst" --version
+          echo "$THESIS_CI_TEMP/tools" >> "$GITHUB_PATH"
+
+      - name: Download open preview fonts
+        run: |
+          for weight in Regular Bold; do
+            serif="NotoSerifCJKsc-$weight.otf"
+            sans="NotoSansCJKsc-$weight.otf"
+            curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 \
+              "https://raw.githubusercontent.com/notofonts/noto-cjk/Serif2.003/Serif/OTF/SimplifiedChinese/$serif" \
+              --output "$THESIS_CI_TEMP/fonts/$serif"
+            curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 \
+              "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTF/SimplifiedChinese/$sans" \
+              --output "$THESIS_CI_TEMP/fonts/$sans"
+            ln -s "$THESIS_CI_TEMP/fonts/$serif" "fonts/$serif"
+            ln -s "$THESIS_CI_TEMP/fonts/$sans" "fonts/$sans"
+          done
+          for style in Regular Bold Italic BoldItalic; do
+            font="NimbusRoman-$style.otf"
+            curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 \
+              "https://raw.githubusercontent.com/ArtifexSoftware/urw-base35-fonts/20200910/fonts/$font" \
+              --output "$THESIS_CI_TEMP/fonts/$font"
+            ln -s "$THESIS_CI_TEMP/fonts/$font" "fonts/$font"
+          done
+
+      - name: Load additional configured fonts
+        env:
+          THESIS_FONTS_URL: ${{ secrets.THESIS_FONTS_URL }}
+        run: |
+          if [ -z "$THESIS_FONTS_URL" ]; then
+            echo "No additional font archive configured. Required fonts must already be available."
+            exit 0
+          fi
+          curl --fail --location --retry 3 --connect-timeout 20 --max-time 180 \
+            "$THESIS_FONTS_URL" --output "$THESIS_CI_TEMP/fonts.zip"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import zipfile
+
+          task = Path(os.environ["THESIS_CI_TEMP"])
+          with zipfile.ZipFile(task / "fonts.zip") as archive:
+              for entry in archive.infolist():
+                  name = Path(entry.filename).name
+                  if entry.is_dir() or Path(name).suffix.lower() not in {".ttf", ".otf", ".ttc"}:
+                      continue
+                  target = task / "fonts" / name
+                  with target.open("xb") as output:
+                      output.write(archive.read(entry))
+                  (Path("fonts") / name).symlink_to(target)
+          PY
+
+      - name: Build current configuration
+        run: python3 scripts/build.py
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v7
+        with:
+          name: thesis-pdf
+          path: build/*.pdf
+          if-no-files-found: error
+          retention-days: 14
