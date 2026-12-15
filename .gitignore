@@ -3,4 +3,5 @@
 fonts/*
 !fonts/README.md
 *.log
+build/
 .DS_Store

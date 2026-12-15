@@ -20,8 +20,9 @@ Typst packages required.
 python3 scripts/build.py
 ```
 
-PDFs and caches go to a new `/tmp/codex-modern-ahnu-thesis-*` directory.
-Use `--out thesis.pdf` to save a PDF in the repository. For other outputs:
+PDFs go to `build/<preset>-<edition>-<output>.pdf`; the directory is created automatically.
+Caches and temporary files go to `/tmp/modern-ahnu-thesis-*`.
+Use `--out build/thesis.pdf` to choose a filename. For other outputs:
 
 ```sh
 python3 scripts/build.py --preset master --edition review
@@ -29,7 +30,9 @@ python3 scripts/build.py --preset master --output summary
 python3 scripts/build.py --preset journal
 ```
 
-Without Python: `typst compile --root . --font-path fonts main.typ /tmp/ahnu.pdf`.
+Tinymist exports also go to `build/` (reload the editor after changing workspace settings).
+Without Python, create `build/` first, then run:
+`typst compile --root . --font-path fonts main.typ build/main.pdf`.
 See [font setup](fonts/README.md) if fonts are missing. No tools or fonts are installed automatically.
 
 ## Customization and scope

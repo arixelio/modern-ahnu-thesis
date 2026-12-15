@@ -69,7 +69,7 @@
     qr-image: none, // 文章二维码；none不显示，也可填根目录起算的路径，如/assets/article-qr.svg
   ),
 
-  font-mode: "preview", // preview uses open fonts; strict verifies the required fonts
+  font-mode: "preview", // journal preview uses Fangzheng Chinese fonts and Nimbus Roman; strict requires Times New Roman
   fonts-confirmed: false,
 
   layout: (:),

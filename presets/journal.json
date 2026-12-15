@@ -28,10 +28,10 @@
       "latin": "Times New Roman"
     },
     "preview-fonts": {
-      "song": "Noto Serif CJK SC",
-      "hei": "Noto Sans CJK SC",
-      "fang": "Noto Serif CJK SC",
-      "kai": "Noto Serif CJK SC",
+      "song": "FZShuSong-Z01",
+      "hei": "FZHei-B01",
+      "fang": "FZFangSong-Z02",
+      "kai": "FZKai-Z03",
       "latin": "Nimbus Roman"
     },
     "title-size": "20pt",
@@ -105,7 +105,7 @@
   "notes": [
     "Reconstructed from the user-provided test.pdf; not an official journal template.",
     "The 501.601 x 724.508pt page is the actual sample trim, not A4 or ISO B5.",
-    "Installed preview fonts approximate the unavailable full Fangzheng fonts. Strict font family names must be matched to licensed installed families.",
+    "Both font modes require the full Fangzheng ShuSong, Hei, FangSong and Kai GBK fonts in fonts/ or installed locally. Preview uses Nimbus Roman for Latin; strict requires Times New Roman.",
     "No sample article text, images, author identity, QR code, or embedded font subsets are included."
   ]
 }

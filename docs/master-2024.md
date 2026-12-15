@@ -22,7 +22,7 @@ python3 scripts/build.py --preset master-2024 --edition review
 python3 scripts/build.py --preset master-2024 --output summary
 ```
 
-默认PDF及缓存写入脚本打印的 `/tmp/codex-modern-ahnu-thesis-*` 目录；如需保留，可用 `--out` 指定项目内输出文件。
+默认PDF写入 `build/master-2024-<edition>-<output>.pdf`，目录自动创建；缓存写入脚本打印的 `/tmp/modern-ahnu-thesis-*` 目录。可用 `--out build/thesis.pdf` 指定其他文件名。
 不自动安装工具或字体。预览模式使用现有开源字体；有合法的宋体、黑体和Times New Roman后可选严格模式。
 
 ## 已实现的样本特征

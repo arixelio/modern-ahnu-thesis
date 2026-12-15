@@ -8,7 +8,7 @@ python3 scripts/verify.py
 ```
 
 脚本编译本科、硕士正式版、硕士匿名版、B5详细摘要及journal期刊文章；另在临时工程中验证配置及排版。
-PDF、测试项目及 `validation.json` 写入脚本打印的 `/tmp/codex-modern-ahnu-thesis-*` 目录。
+PDF、测试项目及 `validation.json` 写入脚本打印的 `/tmp/modern-ahnu-thesis-*` 目录。
 实际页数记录在 JSON 中；不会把示例篇幅当作正式论文字数要求。
 
 | 检查 | 当前验证内容 |

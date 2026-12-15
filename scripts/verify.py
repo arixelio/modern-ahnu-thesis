@@ -26,7 +26,7 @@ def main():
     for tool in ("typst", "pdftotext", "pdfinfo", "pdftocairo"):
         if not shutil.which(tool):
             parser.exit(1, f"Missing tool: {tool}. No software was installed.\n")
-    work = (args.work_dir or Path(tempfile.mkdtemp(prefix="codex-modern-ahnu-thesis-", dir="/tmp"))).resolve()
+    work = (args.work_dir or Path(tempfile.mkdtemp(prefix="modern-ahnu-thesis-", dir="/tmp"))).resolve()
     if not work.is_dir():
         parser.exit(1, "The working directory does not exist.\n")
     env = dict(os.environ, TYPST_PACKAGE_CACHE_PATH=str(work / "packages"))

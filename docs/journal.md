@@ -19,7 +19,7 @@ output: auto,
 
 ```sh
 python3 scripts/build.py --preset journal
-python3 scripts/build.py --preset journal --out journal.pdf
+python3 scripts/build.py --preset journal --out build/journal.pdf
 ```
 
 `output: auto` 对期刊预设选择article，对学位论文预设选择thesis；summary仅适用于硕士。
@@ -35,7 +35,7 @@ python3 scripts/build.py --preset journal --out journal.pdf
 | 根目录 `references.bib` | 所有预设共用的参考文献，当前仅为虚构语法示例 |
 | `presets/journal.json` | 版式、纸型、字体角色、字号、行距和间距默认值 |
 
-默认预览位于 `docs/previews/journal.pdf`。示例页数随内容变化，不固定为样本的14页。
+默认构建输出位于 `build/journal-final-article.pdf`。示例页数随内容变化，不固定为样本的14页。
 切换预设不切换稿件；期刊渲染器将共用的中文摘要放在首页、英文摘要放在文末，并将正文与书目排为双栏。
 普通 `figure(...)` 可直接用于所有预设；需要中英文图题或跨栏图时，可在同一份正文中使用下方辅助函数。
 
@@ -115,11 +115,13 @@ journal: (
 
 ## 字体与可调整参数
 
-本机没有样本所用的完整方正字体。默认预览使用Noto Serif CJK SC、Noto Sans CJK SC及Nimbus Roman；
-仿宋、楷体角色暂用Noto衬线近似。字体差异会影响字形、换行和分页，不能宣称逐字一致。
+默认预览使用方正书宋、黑体、仿宋、楷体GBK完整字体，西文使用Nimbus Roman。
+请将有权使用的四款完整字体放入 `fonts/`；字体文件不随仓库分发。
+已核对内部家族名分别为FZShuSong-Z01、FZHei-B01、FZFangSong-Z02、FZKai-Z03。
+西文仍为替代字体，字体版本和正文内容也会影响换行与分页，不能宣称与样本逐字一致。
 
-严格模式提供song/hei/fang/kai/latin五个独立角色。方正家族名是待按实际字体核对的候选配置；
-取得完整字体后，应使用 `typst fonts --font-path fonts` 核对内部家族名，再覆盖fonts并选择strict。
+严格模式提供song/hei/fang/kai/latin五个独立角色，中文使用同一组方正字体，西文要求Times New Roman。
+使用其他字体版本时，应使用 `typst fonts --font-path fonts` 核对内部家族名，再覆盖fonts并选择strict。
 不会从PDF中抽取嵌入子集充当完整字体，也不自动安装字体或其他依赖。
 
 常用新增参数：
@@ -143,4 +145,4 @@ python3 scripts/verify.py
 
 专项检查覆盖实际纸型、栏起点、15.7pt行距、跨栏图、双语图号和引用、非1起始页码、奇偶页眉、
 首页注释范围、书目到英文摘要的顺序及非法输出拒绝；完整脚本同时回归已有学位论文预设。
-实验工程、PDF与缓存写入打印的 `/tmp/codex-*` 任务目录，只有需要保留的预览写回项目。
+验证所用实验工程、测试PDF与缓存写入打印的 `/tmp/modern-ahnu-thesis-*` 任务目录；日常构建PDF统一写入项目的 `build/`。

@@ -22,7 +22,7 @@ def main():
     parser.add_argument("--degree", choices=("bachelor", "master"), help="Override the degree in config.typ")
     parser.add_argument("--output", choices=("thesis", "summary", "article"), help="Full thesis, master's B5 summary, or journal article")
     parser.add_argument("--edition", choices=("final", "review"))
-    parser.add_argument("--out", type=Path, help="Output PDF path; defaults to a new task directory under /tmp")
+    parser.add_argument("--out", type=Path, help="Output PDF path; defaults to build/<preset>-<edition>-<output>.pdf")
     args = parser.parse_args()
     if args.list_presets:
         for file in sorted((ROOT / "presets").glob("*.json")):
@@ -43,7 +43,7 @@ def main():
     input_args = [item for key, value in overrides.items() if value is not None for item in ("--input", f"{key}={value}")]
     if not shutil.which("typst"):
         parser.exit(1, "Typst was not found. Set up Typst 0.15.1 or a compatible version before building.\n")
-    task = Path(tempfile.mkdtemp(prefix="codex-modern-ahnu-thesis-", dir="/tmp"))
+    task = Path(tempfile.mkdtemp(prefix="modern-ahnu-thesis-", dir="/tmp"))
     env = dict(os.environ, TYPST_PACKAGE_CACHE_PATH=str(task / "packages"))
     font_args = ["--font-path", str(ROOT / "fonts")]
     print(f"Temporary directory: {task}", flush=True)
@@ -53,7 +53,7 @@ def main():
 
     try:
         expression = """{ import "/config.typ": config;
-            (kind: config.kind, degree: config.degree, preset-name: config.preset-name, edition: config.edition, output: config.output,
+            (kind: config.kind, degree: config.degree, preset-name: config.preset-name, preset-path: config.preset-path, edition: config.edition, output: config.output,
              font-mode: config.font-mode, fonts: config.fonts, preview-fonts: config.preview-fonts) }"""
         settings = json.loads(run(["typst", "eval", expression, "--root", str(ROOT),
             *input_args, *font_args]).stdout)
@@ -63,10 +63,9 @@ def main():
         missing = [name for name in fonts.values() if name.casefold() not in available]
         if missing:
             parser.exit(1, "Missing fonts: " + ", ".join(missing) + ". Add appropriately licensed fonts to fonts/ before building. No PDF was generated.\n")
-        name = f"{settings['degree'] or settings['kind']}-{settings['edition']}-{settings['output']}.pdf"
-        output = (args.out or task / name).resolve()
-        if not output.parent.is_dir():
-            parser.exit(1, f"Output directory does not exist: {output.parent}\n")
+        name = f"{Path(settings['preset-path']).stem}-{settings['edition']}-{settings['output']}.pdf"
+        output = (args.out or ROOT / "build" / name).resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
         result = run(["typst", "compile", "--root", str(ROOT), *font_args, *input_args,
                       "--input", "fonts-confirmed=true",
                       "main.typ", str(output)])

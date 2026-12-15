@@ -11,7 +11,7 @@
 - [config.typ](../config.typ)：选择 `preset: "master"`、`degree: auto`；个人信息与学士版共用。
 - [main.typ](../main.typ)：统一编译入口，直接组织共用摘要、正文及后置材料。
 - 在统一配置设置 `output: "summary"` 输出B5详细摘要；仍编译同一个主文件。
-- 本地预览PDF可放入 `docs/previews/`；该目录中的PDF被Git忽略，不随模板仓库复制。
+- 本地构建PDF统一输出到 `build/`，被Git忽略，不随模板仓库复制。
 
 统一接口位于 `template/thesis.typ`；硕士排版在 `template/master.typ`，公共样式和编号分别在 `template/common.typ`、`template/objects.typ`，预设加载与配置解析分别在 `template/presets.typ`、`template/config.typ`。
 学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目分别位于根目录的 `content/`、`data/` 和 `references.bib`。
@@ -27,19 +27,21 @@ python3 scripts/build.py --degree master --output summary
 python3 scripts/build.py --degree master --font-mode strict
 ```
 
-默认PDF与缓存位于新建的 `/tmp/codex-modern-ahnu-thesis-*`，脚本打印实际位置。
-用 `--out` 指定已有目录中的输出路径即可保留最终成果，例如：
+默认PDF位于 `build/<preset>-<edition>-<output>.pdf`，目录自动创建。
+缓存及临时文件位于新建的 `/tmp/modern-ahnu-thesis-*`，脚本打印实际位置。
+用 `--out` 指定输出路径，例如：
 
 ```sh
-python3 scripts/build.py --degree master --edition review --out review.pdf
+python3 scripts/build.py --degree master --edition review --out build/review.pdf
 ```
 
 不使用Python也可直接编译：
 
 ```sh
-typst compile --root . --font-path fonts --input degree=master main.typ /tmp/ahnu-master-final.pdf
-typst compile --root . --font-path fonts --input degree=master --input edition=review main.typ /tmp/ahnu-master-review.pdf
-typst compile --root . --font-path fonts --input degree=master --input output=summary main.typ /tmp/ahnu-master-summary.pdf
+mkdir -p build
+typst compile --root . --font-path fonts --input degree=master main.typ build/master-final-thesis.pdf
+typst compile --root . --font-path fonts --input degree=master --input edition=review main.typ build/master-review-thesis.pdf
+typst compile --root . --font-path fonts --input degree=master --input output=summary main.typ build/master-final-summary.pdf
 ```
 
 严格模式直接调用Typst时，需在核验字体后传入 `--input font-mode=strict --input fonts-confirmed=true`。

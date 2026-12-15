@@ -9,7 +9,7 @@
 ## 对比对象与方法
 
 - 样本：项目根目录 `硕士学位论文.pdf`，题名《基于微服务器架构的慢阻肺数字化管理系统设计与实现》，封面提交日期2024年4月12日，内封日期2024年五月。全文94个PDF物理页，正文与参考文献的印刷页码为1—85。
-- 模板：当前 `template/master.typ`、`template/common.typ`、`template/objects.typ`、`presets/master.json` 及现存 `docs/previews/master.pdf`（19页）。本次没有重新编译，预览观测与当前源码分别说明。
+- 模板：当前 `template/master.typ`、`template/common.typ`、`template/objects.typ`、`presets/master.json` 及现存 `build/master.pdf`（19页）。本次没有重新编译，预览观测与当前源码分别说明。
 - 方法：逐页提取全文以确认结构；目视查看样本封面、内封、摘要、目录、章首页、正文续页、表格、参考文献，并与模板关键页面对照；用Poppler文本坐标和字体信息辅助测量。
 - 所有“PDF第N页”均指文件物理页；印刷页码另行注明。字体坐标不是Word段落设置，不能直接当作精确页边距、段前段后值。
 - 本次只使用已有本机工具，提取与页面渲染均在内存完成；未安装依赖、未创建临时目录、未修改样本或模板源码。
