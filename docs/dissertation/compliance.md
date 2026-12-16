@@ -26,5 +26,5 @@
 | 博士、专硕和外语特殊体例 | 未内置完整规范 | 不因可填写学院名称就声明已经支持 |
 
 来源：[2027届校级本科通知](https://tao.ahnu.edu.cn/info/1034/19446.htm)、
-[硕士规范](https://gs.ahnu.edu.cn/info/1024/1683.htm)、[来源记录](sources.md)、
-[硕士详细核对表](master-compliance.md)。学院扩展方法见[全校说明](schoolwide.md)。
+[硕士规范](https://gs.ahnu.edu.cn/info/1024/1683.htm)、[来源记录](../sources.md)、
+[硕士使用说明](master.md)。学院扩展方法见[全校说明](schoolwide.md)。

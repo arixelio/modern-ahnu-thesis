@@ -8,40 +8,40 @@
 
 ## 配置与入口
 
-- [config.typ](../config.typ)：选择 `preset: "master"`、`degree: auto`；个人信息与学士版共用。
-- [main.typ](../main.typ)：统一编译入口，直接组织共用摘要、正文及后置材料。
+- [config.typ](../../config.typ)：选择 `preset: "dissertation/master"`、`degree: auto`；先参考 [配置示例](config.typ) 填写本学位论文需要的信息。
+- [main.typ](../../main.typ)：统一编译入口，直接组织共用摘要、正文及后置材料。
 - 在统一配置设置 `output: "summary"` 输出B5详细摘要；仍编译同一个主文件。
 - 本地构建PDF统一输出到 `build/`，被Git忽略，不随模板仓库复制。
 
-统一接口位于 `template/thesis.typ`；硕士排版在 `template/master.typ`，公共样式和编号分别在 `template/common.typ`、`template/objects.typ`，预设加载与配置解析分别在 `template/presets.typ`、`template/config.typ`。
+统一接口位于 `template/dissertation.typ`；硕士排版由 `template/components/dissertation/` 的职责组件实现，公共样式和编号分别在 `template/common.typ`、`template/components/dissertation/objects.typ`，预设加载与配置解析分别在 `template/presets.typ`、`template/config.typ`。
 学士与硕士共用根目录的 `main.typ` 和 `config.typ`；正文、数据及书目分别位于根目录的 `content/`、`data/` 和 `references.bib`。
 
 ```sh
 # Build the master preset; --edition overrides the saved edition.
-python3 scripts/build.py --preset master
-python3 scripts/build.py --preset master --edition final
-python3 scripts/build.py --preset master --edition review
-python3 scripts/build.py --preset master --output summary
+python3 scripts/build.py --preset dissertation/master
+python3 scripts/build.py --preset dissertation/master --edition final
+python3 scripts/build.py --preset dissertation/master --edition review
+python3 scripts/build.py --preset dissertation/master --output summary
 
 # Use strict mode after providing the required licensed fonts.
-python3 scripts/build.py --preset master --font-mode strict
+python3 scripts/build.py --preset dissertation/master --font-mode strict
 ```
 
-默认PDF位于 `build/<preset>-<edition>-<output>.pdf`，目录自动创建。
-缓存及临时文件位于新建的 `/tmp/modern-ahnu-thesis-*`，脚本打印实际位置。
+默认PDF位于 `build/<category>-<preset>-<edition>-<output>.pdf`，目录自动创建。
+缓存及临时文件位于新建的 `/tmp/codex-modern-ahnu-thesis-*`，脚本打印实际位置。
 用 `--out` 指定输出路径，例如：
 
 ```sh
-python3 scripts/build.py --preset master --edition review --out build/review.pdf
+python3 scripts/build.py --preset dissertation/master --edition review --out build/review.pdf
 ```
 
 不使用Python也可直接编译：
 
 ```sh
 mkdir -p build
-typst compile --root . --font-path fonts --input preset=master main.typ build/master-final-thesis.pdf
-typst compile --root . --font-path fonts --input preset=master --input edition=review main.typ build/master-review-thesis.pdf
-typst compile --root . --font-path fonts --input preset=master --input output=summary main.typ build/master-final-summary.pdf
+typst compile --root . --font-path fonts --input preset=dissertation/master main.typ build/master-final-thesis.pdf
+typst compile --root . --font-path fonts --input preset=dissertation/master --input edition=review main.typ build/master-review-thesis.pdf
+typst compile --root . --font-path fonts --input preset=dissertation/master --input output=summary main.typ build/master-final-summary.pdf
 ```
 
 严格模式直接调用Typst时，需在核验字体后传入 `--input font-mode=strict --input fonts-confirmed=true`。
@@ -52,7 +52,7 @@ typst compile --root . --font-path fonts --input preset=master --input output=su
 ## 网页版
 
 上传项目并保持目录结构。所有输出均选择 `main.typ`；
-在 `config.typ` 设置 `preset: "master"`、`degree: auto`，并选择 `edition: "final"` 或 `"review"`。
+在 `config.typ` 设置 `preset: "dissertation/master"`、`degree: auto`，并选择 `edition: "final"` 或 `"review"`。
 详细摘要将 `output` 改为 `"summary"`，主文件保持不变。不需要外部Typst包或Python。
 上传有权使用的字体并核验诊断后，才可设置严格模式及 `fonts-confirmed: true`。
 网页版的编译器版本与字体可用性需在目标项目中核对。
@@ -64,7 +64,7 @@ typst compile --root . --font-path fonts --input preset=master --input output=su
 
 声明授权页是尚待官方附件确认的附加入口，**不是学校声明原文**，位置也未核准。
 示例默认显示“待补入官方文本”页，确保未决项可见。
-取得官方原文后，在 `main.typ` 的 `thesis(...)` 调用中以 `declaration: [...]` 传入；
+取得官方原文后，在 `main.typ` 的 `dissertation(...)` 调用中以 `declaration: [...]` 传入；
 若不需要占位页，在统一配置的 `layout` 中设置 `show-statement-placeholder: false`。
 签名页的空白委员行只是重排示例，可在 `committee` 配置真实委员；匿名版不读取这些字段。
 
@@ -74,7 +74,7 @@ typst compile --root . --font-path fonts --input preset=master --input output=su
 普通正文20pt、表内多行文本15pt基线间距已实际测量验证。
 从摘要开始显示当前章节名加0.75pt横线页眉，章首页和续页相同；这是可配置的模板样式，见[章页眉说明](chapter-headers.md)。
 三级标题、页码分段、章换页和引用标准等尚待官方2025样式确认。
-排版数据位于presets/master.json，可继承为学院或个人JSON预设，见 [预设说明](presets.md)。
+排版数据位于presets/dissertation/master.json，可继承为学院或个人JSON预设，见 [预设说明](../presets.md)。
 
 图、表及公式按章编号，附录A/B独立编号。插图表与表格清单自动收录，包括附录图表；
 符号表是普通表格，不自行进入表格清单。交叉引用和清单页码取自目标位置。
@@ -105,7 +105,7 @@ PDF按阅读顺序生成，不添加印刷拼版或奇偶空白页。规范要�
 
 ## 证据与限制
 
-来源、每项要求及尚未核实的区别见 [硕士规范核对表](master-compliance.md)。
+硕士规范逐项核对表尚未纳入仓库；提交前需核对适用通知与正式格式附件。
 章节骨架、图表和公式仅为语法示例，不能作为满足硕士工作量、学术水平或字数的证明。
-书目为明确标注的虚构占位条目，必须替换为真实引用；数量不代表学校要求。写作位置见[写作指南](writing.md)。
+书目为明确标注的虚构占位条目，必须替换为真实引用；数量不代表学校要求。写作位置见[写作指南](../writing.md)。
 代码沿用GPL-3.0-or-later，原创示例与文档沿用CC BY-NC-SA 4.0。

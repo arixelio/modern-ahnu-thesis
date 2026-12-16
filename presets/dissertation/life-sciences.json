@@ -1,8 +1,8 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "../schema.json",
   "schema-version": 1,
   "name": "Life Sciences Bachelor Thesis (College Override)",
-  "extends": "bachelor",
+  "extends": "dissertation/bachelor",
   "layout": {
     "include-forms": true
   },

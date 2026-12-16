@@ -1,8 +1,8 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "../schema.json",
   "schema-version": 1,
   "name": "AHNU Master Thesis (2024 Historical Sample)",
-  "extends": "master",
+  "extends": "dissertation/master",
   "layout": {
     "cover-layout": "sample-2024",
     "cover-school-size": "26pt",

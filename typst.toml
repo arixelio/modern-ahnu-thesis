@@ -1,7 +1,7 @@
 [package]
 name = "modern-ahnu-thesis"
 version = "0.6.0"
-entrypoint = "template/thesis.typ"
+entrypoint = "template/dissertation.typ"
 authors = ["modern-ahnu-thesis contributors"]
 license = "GPL-3.0-or-later"
 description = "Typst templates for Anhui Normal University bachelor and academic master theses, with journal article presets"

@@ -2,8 +2,9 @@
 # JSON预设
 
 JSON文件是排版参数的唯一默认数据源；模板中不再维护另一份Typst预设字典。
-内置预设为presets/bachelor.json、master.json、master-2024.json、life-sciences.json、journal.json和journal-lite.json。
-其中[2024硕士样本预设](master-2024.md)继承master，作为历史实物版式选项，不代表官方现行格式。
+预设分为两类：`presets/dissertation/` 下的 bachelor、life-sciences、master、master-2024，
+以及 `presets/journal/` 下的 journal、journal-lite。共享 Schema 位于 `presets/schema.json`。
+其中[2024硕士样本预设](dissertation/master-2024.md)继承master，作为历史实物版式选项，不代表官方现行格式。
 
 ## 格式
 
@@ -24,16 +25,23 @@ JSON不允许注释，需要说明时使用notes。
 
 ## 选择和继承
 
-preset为bachelor等ID时读取 `/presets/ID.json`；以.json结尾时按项目根目录路径读取，
-例如 `docs/custom-preset.json` 或 `/presets/my.json`。
-extends采用相同规则，**不是相对于子文件的路径**。常用写法是 `"extends": "master"`。
+推荐使用带分类的 ID，例如 `dissertation/master` 或 `journal/journal-lite`，
+分别读取 `/presets/dissertation/master.json` 和 `/presets/journal/journal-lite.json`。
+原有六个短 ID（如 `master`）仍作为兼容别名；新增预设使用分类 ID，无需登记代码名单。
+以 `.json` 结尾时按项目根目录路径读取，例如 `docs/custom-preset.json`。
+`extends` 采用相同规则，**不是相对于子文件的路径**，例如 `"extends": "dissertation/master"`。
+文件所在分类也必须匹配文档类别；数据字段 `kind: "thesis"` 继续表示学位论文，以兼容旧 JSON。
+分类目录不改变现有 JSON 的 kind、degree 和输出值。嵌套目录中 `$schema` 使用相对于文件的正确路径，
+当前内置预设为 `../schema.json`。
 
 父子必须属于同一文档类别；学位论文还必须属于同一学位，循环引用或超过16层的继承会报错。
 对象递归合并，标量和数组整体替换；来源和说明额外累积。
+论文元数据的默认值与条件必填规则见[配置说明](configuration.md)。
 最后应用config.typ中的layout覆盖，原生Typst尺寸和JSON尺寸字符串均可使用。
 学院、专业、作者、授予学位类别属于个人信息，不允许写入layout，以免预设悄悄替换身份字段。
 
-将新JSON放入presets/，`python3 scripts/build.py --list-presets`自动显示文件名ID及name。
+将新 JSON 放入 `presets/dissertation/` 或 `presets/journal/`，
+`python3 scripts/build.py --list-presets` 递归发现并显示分类 ID 及 name。
 无需编辑目录索引或Python名单。也可以不放入presets/，直接按项目内路径选择自定义文件。
 
 ## 尺寸与常用参数
@@ -71,7 +79,7 @@ Schema会阻止错误单位，加载器不会将字符串交给eval。
 学位论文预设从摘要开始默认显示“当前章节名＋下方横线”页眉，这是可配置的模板样式，并非安徽师范大学官方格式要求。
 页眉默认10.5pt，距纸张上边缘约1.5cm，文字与横线间隔4pt，线宽0.75pt；横线与正文等宽。
 `header-top` 表示页眉顶部位置，而不是正文顶部位置；正文边距仍由margin控制。
-在 `config.typ` 的layout设置 `show-chapter-header: false` 可关闭。细节与验证范围见[章页眉说明](chapter-headers.md)。
+在 `config.typ` 的layout设置 `show-chapter-header: false` 可关闭。细节与验证范围见[章页眉说明](dissertation/chapter-headers.md)。
 
 paragraph-gap是正常行距之外的额外段间距离，默认0pt。
 outline-gap是目录条目之间的额外距离，默认0pt；正文与目录行距可独立设置。
@@ -84,5 +92,5 @@ outline-gap是目录条目之间的额外距离，默认0pt；正文与目录行
 封面结构、页面顺序等仍由Typst渲染器负责，JSON负责已暴露的参数；特殊学院结构需要补充渲染逻辑。
 修改内置“标准”参数前，应记录官方来源、年份和适用范围。旧规范、自定义样式和待核实值不可混写为官方确认值。
 
-`journal` 为独立文档类别，默认输出article，采用自定义纸型、双栏和文末英文摘要；新增参数见[期刊说明](journal.md)。
+`journal` 为独立文档类别，默认输出article，采用自定义纸型、双栏和文末英文摘要；新增参数见[期刊说明](journal/README.md)。
 统一配置的 `output: auto` 按预设选择thesis/article；summary只适用于硕士。

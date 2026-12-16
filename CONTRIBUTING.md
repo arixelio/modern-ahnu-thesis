@@ -23,6 +23,6 @@ shared thesis layout, run `python3 scripts/verify.py` with Typst and Poppler ava
 For journal changes, build both `journal` and `journal-lite`, inspect compiler
 diagnostics, and review the rendered pages. See [docs/validation.md](docs/validation.md).
 
-Keep generated PDFs in `build/` and temporary files under `/tmp/modern-ahnu-thesis-*`.
+Keep generated PDFs in `build/` and temporary files under `/tmp/codex-modern-ahnu-thesis-*`.
 Font files are excluded from Git. Supply full fonts through the documented local
 font directory or CI secret, subject to their licenses.

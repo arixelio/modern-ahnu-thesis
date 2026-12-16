@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-#import "../template/thesis.typ": three-line-table
+#import "../template/common.typ": three-line-table
 = 研究结果 <chap-results>
 == 图片与图注
 待填写：展示结果，并在正文解释图中的信息。

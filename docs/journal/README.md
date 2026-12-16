@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-NC-SA-4.0 -->
 # journal 期刊文章预设
 
+根配置仅填写当前文章所需信息，见[配置规则](../configuration.md)与[完整 journal 填写示例](config.typ)。
+
 ## journal-lite 精简预设
 
 `journal-lite` 继承 `journal` 的纸型、双栏、字体及文章内容，所有页面的页眉默认居中显示
@@ -12,13 +14,13 @@
 默认 `english-placement: "after-body"` 根据人工分栏点和文末位置避开两栏正文；
 末页没有人工分栏点时保留底部放置，避免与自然流入右栏的正文重叠。
 
-在 `config.typ` 中设置 `preset: "journal-lite"`，或运行：
+在 `config.typ` 中设置 `preset: "journal/journal-lite"`，或运行：
 
 ```sh
-python3 scripts/build.py --preset journal-lite
+python3 scripts/build.py --preset journal/journal-lite
 ```
 
-默认输出为 `build/journal-lite-final-article.pdf`。可在 `config.typ` 中设置
+默认输出为 `build/journal-journal-lite-final-article.pdf`。可在 `config.typ` 中设置
 `layout: (journal-header-text: "自定义页眉")` 修改文字。如需所有页眉横线上方都留白，
 可在 `config.typ` 中设置 `layout: (journal-header-mode: "blank", show-header-page-number: false)`。
 `journal-header-mode: "chapter"` 使用章节页眉，`"journal"` 使用原有刊物页眉；
@@ -39,16 +41,14 @@ Typst原生双栏按先左后右的顺序排版，不自动均衡末页两栏。
 在根目录 `config.typ` 设置：
 
 ```typst
-preset: "journal",
-degree: auto,
-output: auto,
+preset: "journal/journal",
 ```
 
 仍以 `main.typ` 为入口。也可临时选择：
 
 ```sh
-python3 scripts/build.py --preset journal
-python3 scripts/build.py --preset journal --out build/journal.pdf
+python3 scripts/build.py --preset journal/journal
+python3 scripts/build.py --preset journal/journal --out build/journal.pdf
 ```
 
 `output: auto` 对期刊预设选择article，对学位论文预设选择thesis；summary仅适用于硕士。
@@ -62,9 +62,9 @@ python3 scripts/build.py --preset journal --out build/journal.pdf
 | `content/abstracts.typ` | 所有预设共用的中英文摘要及关键词 |
 | `content/body.typ` 及其章节文件 | 所有预设共用的正文及图表 |
 | 根目录 `references.bib` | 所有预设共用的参考文献，当前仅为虚构语法示例 |
-| `presets/journal.json` | 版式、纸型、字体角色、字号、行距和间距默认值 |
+| `presets/journal/journal.json` | 版式、纸型、字体角色、字号、行距和间距默认值 |
 
-默认构建输出位于 `build/journal-final-article.pdf`。示例页数随内容变化，不固定为样本的14页。
+默认构建输出位于 `build/journal-journal-final-article.pdf`。切换为完整 journal 前，请先参照本目录的配置示例补齐启用的出版信息。示例页数随内容变化，不固定为样本的14页。
 切换预设不切换稿件；期刊渲染器将共用的中文摘要放在首页、英文摘要放在文末，并将正文与书目排为双栏。
 普通 `figure(...)` 可直接用于所有预设；需要中英文图题或跨栏图时，可在同一份正文中使用下方辅助函数。
 
@@ -93,7 +93,7 @@ python3 scripts/build.py --preset journal --out build/journal.pdf
 ## 出版元数据
 
 在 `config.typ` 的journal字典中逐项填写：中文刊名name、英文刊名name-en、卷号volume、期号issue、
-出版年份year、月份month和英文日期date-en。字段用途见配置文件中的英文注释。
+出版年份year、月份month和英文日期date-en。字段用途见本目录 [完整配置示例](config.typ) 的英文注释。
 期刊日期独立于学位论文的通用date字段；修改出版年月时，应同步更新英文日期。
 
 `journal.first-page` 控制刊物起始页码，必须是正整数；奇偶页眉按实际刊物页码切换。
@@ -105,7 +105,7 @@ python3 scripts/build.py --preset journal --out build/journal.pdf
 
 ```typst
 journal: (
-  // Keep the other fields in config.typ; these values illustrate a partial override.
+  // Optional overrides for this manuscript.
   first-page: 17,
   last-page: auto,
   authors: [示例作者#super[1]，另一作者#super[2]],
@@ -115,14 +115,14 @@ journal: (
 ),
 ```
 
-上面展示局部字段，编辑时应修改现有journal字典中的对应项，完整字段仍以 `config.typ` 为准。
+上面展示局部字段，编辑时应修改现有journal字典中的对应项，完整填写示例见 [config.typ](config.typ)，字段规则见 [配置说明](../configuration.md)。
 `qr-image` 默认为none，不绘制二维码；提供项目根目录起算的文件路径后，按原比例放入首页二维码区域。
 模板不生成指向虚构DOI的二维码。发行信息、作者和资助内容均由作者填写，不从学科或预设推断。
 
 ## 图表与浮动
 
 ```typst
-#import "../template/thesis.typ": journal-figure
+#import "../template/journal.typ": journal-figure
 
 #journal-figure(
   image("../data/my-figure.svg", width: 100%),
@@ -139,7 +139,7 @@ journal: (
 用 `placement: top` 或bottom覆盖浮动方向。不要在外部再包固定宽度block，否则会限制跨栏宽度。
 
 文末英文摘要通过页面父级浮动跨栏，默认 `english-placement: "auto"`，适合在参考文献之后使用剩余空间，空间不足时转至后页。
-也可选择top/bottom固定位置。Typst目前不自动平衡最后一页两栏，因此不能保证英文信息与样本落在同一页、同一纵向坐标。
+也可选择top/bottom固定位置，或设置 `english-placement: "none"` 关闭英文信息。Typst目前不自动平衡最后一页两栏，因此不能保证英文信息与样本落在同一页、同一纵向坐标。
 首页全宽信息和文末英文信息均是完整浮动块，内容应控制在可用的一页范围内；跨栏图也需能容纳于单页。
 
 ## 字体与可调整参数
@@ -171,7 +171,7 @@ journal: (
 python3 scripts/verify.py
 ```
 
-`scripts/verify.py` 检查学位论文预设。期刊预设可分别运行
-`python3 scripts/build.py --preset journal` 和 `python3 scripts/build.py --preset journal-lite`，
+`scripts/verify.py` 检查两类预设与条件必填规则。填写对应配置信息后，期刊预设也可分别运行
+`python3 scripts/build.py --preset journal/journal` 和 `python3 scripts/build.py --preset journal/journal-lite`，
 检查编译诊断，并核对双栏、页眉、跨栏图及文末英文摘要的位置。
-验证所用实验工程、测试PDF与缓存写入打印的 `/tmp/modern-ahnu-thesis-*` 任务目录；日常构建PDF统一写入项目的 `build/`。
+验证所用实验工程、测试PDF与缓存写入打印的 `/tmp/codex-modern-ahnu-thesis-*` 任务目录；日常构建PDF统一写入项目的 `build/`。

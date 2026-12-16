@@ -538,7 +538,8 @@
             "auto",
             "top",
             "bottom",
-            "after-body"
+            "after-body",
+            "none"
           ]
         },
         "journal-columns": {

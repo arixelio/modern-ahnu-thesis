@@ -2,14 +2,14 @@
 # 2024硕士论文样本预设
 
 `master-2024` 继承 `master`，参考2024年硕士论文样本的主要版式。
-这是历史样本选项，不是学校官方模板，也不证明符合现行提交要求。实物证据和测量见[对比记录](master-sample-comparison.md)。
+这是历史样本选项，不是学校官方模板，也不证明符合现行提交要求。对应的完整样本测量记录尚未纳入仓库。
 
 ## 使用
 
 在根目录 `config.typ` 设置：
 
 ```typst
-preset: "master-2024",
+preset: "dissertation/master-2024",
 degree: auto,
 heading-style: auto,
 ```
@@ -17,12 +17,12 @@ heading-style: auto,
 保留其余个人信息和正文配置，仍编译 `main.typ`。只临时切换输出时：
 
 ```sh
-python3 scripts/build.py --preset master-2024
-python3 scripts/build.py --preset master-2024 --edition review
-python3 scripts/build.py --preset master-2024 --output summary
+python3 scripts/build.py --preset dissertation/master-2024
+python3 scripts/build.py --preset dissertation/master-2024 --edition review
+python3 scripts/build.py --preset dissertation/master-2024 --output summary
 ```
 
-默认PDF写入 `build/master-2024-<edition>-<output>.pdf`，目录自动创建；缓存写入脚本打印的 `/tmp/modern-ahnu-thesis-*` 目录。可用 `--out build/thesis.pdf` 指定其他文件名。
+默认PDF写入 `build/dissertation-master-2024-<edition>-<output>.pdf`，目录自动创建；缓存写入脚本打印的 `/tmp/codex-modern-ahnu-thesis-*` 目录。可用 `--out build/thesis.pdf` 指定其他文件名。
 不自动安装工具或字体。预览模式使用现有开源字体；有合法的宋体、黑体和Times New Roman后可选严格模式。
 
 ## 已实现的样本特征
@@ -56,7 +56,7 @@ layout: (
 ),
 ```
 
-正式版若在 `thesis(...)` 显式传入 `declaration`，即使关闭声明占位也会输出该内容。
+正式版若在 `dissertation(...)` 显式传入 `declaration`，即使关闭声明占位也会输出该内容。
 匿名版仍强制不输出签名、声明、致谢及配置身份；自由正文、缩略词表和图像中的身份信息仍需作者检查。
 原有 `master` 的这些材料与默认版式保持原行为。
 

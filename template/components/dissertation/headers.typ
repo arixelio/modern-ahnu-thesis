@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#import "common.typ": active-fonts
+#import "../../common.typ": active-fonts
 
 // Keep the header at the same physical position for different body margins.
 #let chapter-header-ascent(c) = (

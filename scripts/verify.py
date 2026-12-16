@@ -26,12 +26,26 @@ def main():
     for tool in ("typst", "pdftotext", "pdfinfo", "pdftocairo"):
         if not shutil.which(tool):
             parser.exit(1, f"Missing tool: {tool}. No software was installed.\n")
-    work = (args.work_dir or Path(tempfile.mkdtemp(prefix="modern-ahnu-thesis-", dir="/tmp"))).resolve()
+    work = (args.work_dir or Path(tempfile.mkdtemp(prefix="codex-modern-ahnu-thesis-", dir="/tmp"))).resolve()
     if not work.is_dir():
         parser.exit(1, "The working directory does not exist.\n")
-    env = dict(os.environ, TYPST_PACKAGE_CACHE_PATH=str(work / "packages"))
+    env = dict(os.environ, TYPST_PACKAGE_CACHE_PATH=str(work / "packages"), TMPDIR=str(work))
 
-    def run(command, cwd=ROOT, success=True):
+    # All fixtures and generated files stay in the requested temporary directory.
+    project = Path(tempfile.mkdtemp(prefix="project-", dir=work))
+    sources = [ROOT / n for n in ("main.typ", "references.bib", "scripts/build.py")]
+    for directory, pattern in (("template", "*.typ"), ("content", "*.typ"), ("data", "*"),
+                               ("assets", "*"), ("presets", "*.json"), ("docs", "*.typ")):
+        sources += [source for source in (ROOT / directory).rglob(pattern) if source.is_file()]
+    for source in sources:
+        target = project / source.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    (project / "fonts").symlink_to(ROOT / "fonts", target_is_directory=True)
+    dissertation_example = (ROOT / "docs/dissertation/config.typ").read_text()
+    (project / "config.typ").write_text(dissertation_example)
+
+    def run(command, cwd=project, success=True):
         result = subprocess.run(command, cwd=cwd, env=env, text=True, capture_output=True)
         if success and (result.returncode or result.stderr):
             raise RuntimeError(result.stderr or result.stdout)
@@ -107,19 +121,7 @@ def main():
     assert summary_titles and all(compact(title) in compact(documents["summary"][0]) for title in summary_titles)
     results["starter_chapters_and_summary_sections"] = True
 
-    # Use a minimal project copy for configuration and numbering fixtures; keep all experiments under /tmp.
-    project = work / "project"
-    project.mkdir(exist_ok=True)
-    sources = [ROOT / n for n in ("config.typ", "main.typ", "references.bib", "scripts/build.py",
-                                "assets/branding/ahnu-wordmark-zh.pdf")]
-    sources += list((ROOT / "template").glob("*.typ")) + list((ROOT / "content").rglob("*.typ"))
-    sources += list((ROOT / "data").glob("*")) + list((ROOT / "presets").glob("*.json"))
-    for source in sources:
-        target = project / source.relative_to(ROOT)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
-    (project / "fonts").mkdir(exist_ok=True)
-    original = (project / "config.typ").read_text()
+    original = dissertation_example
     # Fixtures define their own layout instead of inheriting manuscript overrides.
     original = re.sub(r"(?ms)^  layout:.*?(?=^\))", "  layout: (:),\n", original, count=1)
     for key, value in (("degree", '"bachelor"'), ("preset", "auto"), ("edition", '"final"'), ("output", '"thesis"'), ("font-mode", '"preview"')):
@@ -194,10 +196,11 @@ def main():
     assert len(first_chapter) == 1 and float(first_chapter[0].attrib["xMin"]) < 140
     results["custom_json_inheritance_units_deep_merge_and_outline_spacing"] = True
     department = {"name": "Custom college test", "extends": "bachelor", "layout": {"chapter-size": "16pt"}}
-    (project / "presets/department.json").write_text(json.dumps(department, ensure_ascii=False))
+    (project / "presets/dissertation/department.json").write_text(json.dumps(department, ensure_ascii=False))
     listed = run(["python3", "scripts/build.py", "--list-presets"], cwd=project).stdout
     assert "department" in listed and department["name"] in listed
-    run(["python3", "scripts/build.py", "--preset", "department", "--degree", "bachelor", "--out", str(work / "department.pdf")], cwd=project)
+    (project / "config.typ").write_text(original)
+    run(["python3", "scripts/build.py", "--preset", "dissertation/department", "--degree", "bachelor", "--out", str(work / "department.pdf")], cwd=project)
     results["new_json_preset_without_code_changes"] = True
     for flags in (("--degree", "bachelor", "--edition", "review"), ("--degree", "bachelor", "--output", "summary"),
                   ("--preset", "master", "--degree", "bachelor"), ("--college-preset", "general"), ("--target", "master"), ("--mode", "preview")):
@@ -219,19 +222,19 @@ def main():
     failure = run(["python3", "scripts/build.py", "--preset", "cycle-a.json", "--degree", "master"], cwd=project, success=False)
     assert failure.returncode != 0 and "Cyclic preset inheritance" in failure.stderr
     results["invalid_json_and_inheritance_cycles_rejected"] = True
-    guard = run(["typst", "compile", "--root", str(ROOT), "--input", "font-mode=strict", "main.typ", str(work / "unconfirmed.pdf")], success=False)
+    guard = run(["typst", "compile", "--root", str(project), "--input", "font-mode=strict", "main.typ", str(work / "unconfirmed.pdf")], success=False)
     assert guard.returncode != 0 and "Strict font mode has not been confirmed" in guard.stderr
     results["invalid_options_and_strict_guard"] = True
 
     fixture = '''#import "config.typ": settings
 #import "template/config.typ": resolve-config
-#import "template/thesis.typ": thesis
-#import "template/thesis.typ": appendix
+#import "template/dissertation.typ": dissertation
+#import "template/dissertation.typ": appendix
 #let c = resolve-config((..settings, degree: "DEGREE", edition: "EDITION", output: "thesis", font-mode: "preview",
   author: "PrivateAuthorSentinel", author-en: "PrivateEnglishSentinel", student-id: "PrivateIdSentinel",
   supervisor: "PrivateSupervisorSentinel", committee: ((name: "PrivateCommitteeSentinel", title: "\u6559\u6388", affiliation: "PrivateAffiliationSentinel"),),
   layout: (include-forms: false, heading-style: "chinese", object-numbering: "NUMBERING", show-statement-placeholder: false)))
-#thesis(c, declaration: [PrivateDeclarationSentinel], acknowledgements: [PrivateAcknowledgementSentinel],
+#dissertation(c, declaration: [PrivateDeclarationSentinel], acknowledgements: [PrivateAcknowledgementSentinel],
   appendices: [
     #appendix[\u7532][#figure(table(columns: 1, [a]), caption: [\u7532\u8868]) <a> $ a = 1 $ <ae>]
     #appendix[\u4e59][#figure(table(columns: 1, [b]), caption: [\u4e59\u8868]) <b> $ b = 1 $ <be>
@@ -276,8 +279,8 @@ def main():
     empty_source = project / "text-only.typ"
     empty_source.write_text('''#import "config.typ": settings
 #import "template/config.typ": resolve-config
-#import "template/thesis.typ": thesis
-#show: thesis.with(resolve-config((..settings, degree: "master", font-mode: "preview")))
+#import "template/dissertation.typ": dissertation
+#show: dissertation.with(resolve-config((..settings, degree: "master", font-mode: "preview")))
 = \u7eaf\u6587\u5b57\u7ae0\u8282
 \u4e0d\u5305\u542b\u56fe\u8868\u7684\u6b63\u6587。
 ''')
@@ -286,12 +289,13 @@ def main():
     assert "\u63d2\u56fe\u8868" not in compact(text(empty_pdf)) and "\u8868\u683c\u6e05\u5355" not in compact(text(empty_pdf))
     results["empty_figure_lists_omitted"] = True
 
+    (project / "config.typ").write_text(dissertation_example)
     # Historical sample: exercise the actual preset, then the optional materials and long content.
     for edition, output in (("final", "thesis"), ("review", "thesis"), ("final", "summary")):
         pdf = work / f"sample-2024-{edition}-{output}.pdf"
-        run(["typst", "compile", "--root", str(ROOT), "--font-path", str(ROOT / "fonts"),
+        run(["typst", "compile", "--root", str(project), "--font-path", str(ROOT / "fonts"),
              "--input", "preset=master-2024", "--input", f"edition={edition}",
-             "--input", f"output={output}", str(ROOT / "main.typ"), str(pdf)])
+             "--input", f"output={output}", str(project / "main.typ"), str(pdf)])
         rendered = compact(text(pdf))
         if output == "summary":
             assert "498.898 x 708.661" in info(pdf)
@@ -320,7 +324,7 @@ def main():
 
     sample_fixture = '''#import "config.typ": settings
 #import "template/config.typ": resolve-config
-#import "template/thesis.typ": thesis, appendix
+#import "template/dissertation.typ": dissertation, appendix
 #let c = resolve-config((..settings, preset: "master-2024", degree: auto,
   title: "\u957f\u9898\u76ee\u6362\u884c\u9a8c\u8bc1：\u9762\u5411\u590d\u6742\u7814\u7a76\u573a\u666f\u7684\u8bba\u6587\u6392\u7248\u8bbe\u8ba1\u53ca\u5176\u8de8\u9875\u9762\u4e00\u81f4\u6027\u9a8c\u8bc1\u65b9\u6cd5\u7814\u7a76",
   title-en: "A Long English Title for Validating Automatic Line Wrapping and Consistent Layout Across Thesis Pages",
@@ -330,7 +334,7 @@ def main():
   committee: ((name: "PrivateSampleCommittee", title: "\u6559\u6388", affiliation: "PrivateSampleAffiliation"),),
   layout: (show-signature-page: true, include-object-lists: true, include-acknowledgements: true,
     include-symbols: true, abbreviations-outlined: true)))
-#thesis(c,
+#dissertation(c,
   abstract-zh: [#for i in range(55) { [\u8de8\u9875\u6458\u8981\u9a8c\u8bc1。\u7814\u7a76\u76ee\u7684、\u65b9\u6cd5、\u7ed3\u679c\u4e0e\u7ed3\u8bba\u5e94\u4fdd\u6301\u5b8c\u6574，\u884c\u8ddd\u548c\u9875\u7801\u5728\u8de8\u9875\u540e\u4ecd\u4fdd\u6301\u4e00\u81f4。]; parbreak() }],
   keywords-zh: ("\u8de8\u9875\u5173\u952e\u8bcd",),
   abbreviations: table(columns: (1fr, 2fr, 2fr), stroke: none,
@@ -399,11 +403,11 @@ def main():
 
     header_fixture = r'''#import "config.typ": settings
 #import "template/config.typ": resolve-config
-#import "template/thesis.typ": thesis, appendix
+#import "template/dissertation.typ": dissertation, appendix
 #let c = resolve-config((..settings, preset: "PRESET", degree: auto, edition: "final", font-mode: "preview",
   layout: (show-chapter-header: ENABLED, include-forms: false,
     show-signature-page: false, show-statement-placeholder: false)))
-#thesis(c,
+#dissertation(c,
   abstract-zh: [FrontAbstractSentinel #if c.degree == "master" { pagebreak(); [FrontAbstractContinuationSentinel] }],
   abstract-en: [FrontEnglishSentinel #if c.degree == "master" { pagebreak(); [FrontEnglishContinuationSentinel] }],
   abbreviations: [FrontAbbreviationSentinel],
@@ -470,6 +474,43 @@ def main():
     disabled = ET.fromstring(run(["pdftotext", "-bbox", str(disabled_pdf), "-"]).stdout)
     assert not any(w.tag.endswith("word") and float(w.attrib["yMin"]) < 65 for w in disabled.iter())
     results["chapter_headers_abstracts_contents_chapters_continuations_back_matter_and_disable"] = True
+    # Journal fixtures carry only journal metadata, independently of dissertation examples.
+    starter = (ROOT / "config.typ").read_text()
+    journal_example = (ROOT / "docs/journal/config.typ").read_text()
+    for preset, configured in (("journal/journal-lite", starter), ("journal/journal", journal_example)):
+        (project / "config.typ").write_text(configured)
+        pdf = work / (preset.replace("/", "-") + ".pdf")
+        run(["python3", "scripts/build.py", "--preset", preset, "--out", str(pdf)])
+        assert compact(first_title) in compact(text(pdf))
+        assert "论文中文题目" in compact(text(pdf))
+    results["journal_full_and_lite_build_without_dissertation_metadata"] = True
+
+    def evaluate(settings, success=True):
+        expression = ('{ import "/template/config.typ": resolve-config; '
+                      + 'let c = resolve-config(' + settings + '); '
+                      + '(kind: c.kind, output: c.output, preset: c.preset-path, '
+                      + 'has-student-id: "student-id" in c, has-journal: "journal" in c) }')
+        return run(["typst", "eval", expression, "--root", str(project)], success=success)
+
+    minimal = '(preset: "journal/journal-lite", title: "Minimal", author: "Author", journal: (affiliation: [Institute],), layout: (english-placement: "none"))'
+    values = json.loads(evaluate(minimal).stdout)
+    assert values["output"] == "article" and not values["has-student-id"]
+    assert json.loads(evaluate(minimal.replace('journal/journal-lite', 'journal-lite')).stdout) == values
+    failure = evaluate(minimal.replace('journal/journal-lite', 'journal/journal'), success=False)
+    assert failure.returncode != 0 and "journal.year" in failure.stderr
+    failure = evaluate(minimal.replace('english-placement: "none"', 'english-placement: "after-body"'), success=False)
+    assert failure.returncode != 0 and "title-en" in failure.stderr
+    failure = evaluate(minimal.replace('affiliation: [Institute]', 'affiliation: "  "'), success=False)
+    assert failure.returncode != 0 and "journal.affiliation" in failure.stderr
+    failure = evaluate(minimal.replace('affiliation: [Institute]', 'affiliation: [Institute], first-page: 0'), success=False)
+    assert failure.returncode != 0 and "journal.first-page" in failure.stderr
+    failure = evaluate(minimal.replace('journal/journal-lite', 'dissertation/master'), success=False)
+    assert failure.returncode != 0 and "title-en" in failure.stderr
+    summary_settings = '(preset: "dissertation/master", output: "summary", edition: "review", title: "Summary")'
+    values = json.loads(evaluate(summary_settings).stdout)
+    assert values["output"] == "summary" and not values["has-journal"]
+    results["active_fields_defaults_required_metadata_and_legacy_aliases"] = True
+
     (work / "validation.json").write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(results, ensure_ascii=False, indent=2))
     print(f"Verification directory: {work}")

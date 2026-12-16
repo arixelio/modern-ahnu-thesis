@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #import "config.typ": config
-#import "template/thesis.typ": thesis, summary, journal
+#import "template/dissertation.typ": dissertation, summary
+#import "template/journal.typ": journal
 #import "content/abstracts.typ": abstracts
 
 #if config.kind == "journal" {
@@ -11,7 +12,7 @@
 } else if config.output == "summary" {
   summary(config, include "content/summary.typ")
 } else {
-  thesis(config,
+  dissertation(config,
     ..abstracts,
     // Add declaration: [...] here after obtaining the official university text.
     acknowledgements: include "content/acknowledgements.typ",

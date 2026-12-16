@@ -1,5 +1,5 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "../schema.json",
   "schema-version": 1,
   "name": "AHNU Bachelor Thesis (General Base)",
   "degree": "bachelor",

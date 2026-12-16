@@ -60,11 +60,22 @@
 
 #let decode-layout(value) = decode(value, schema.at("$defs").layout, "layout", native: true)
 
+// Legacy short IDs remain aliases; new presets use category/name or explicit JSON paths.
+#let preset-path(reference) = {
+  if reference.ends-with(".json") {
+    return if reference.starts-with("/") { reference } else { "/" + reference }
+  }
+  let aliases = (
+    bachelor: "dissertation/bachelor", "life-sciences": "dissertation/life-sciences",
+    master: "dissertation/master", "master-2024": "dissertation/master-2024",
+    journal: "journal/journal", "journal-lite": "journal/journal-lite",
+  )
+  "/presets/" + aliases.at(reference, default: reference) + ".json"
+}
+
 #let load-preset(reference, seen: ()) = {
   assert(type(reference) == str and reference.len() > 0, message: "preset must be a built-in ID or a JSON file path")
-  let path = if reference.ends-with(".json") {
-    if reference.starts-with("/") { reference } else { "/" + reference }
-  } else { "/presets/" + reference + ".json" }
+  let path = preset-path(reference)
   assert(path not in seen, message: "Cyclic preset inheritance: " + path)
   assert(seen.len() < 16, message: "Preset inheritance is too deep")
   let raw = decode(json(path), schema, path)
@@ -72,6 +83,10 @@
     else { (layout: (:), sources: (), notes: ()) }
   let kind = raw.at("kind", default: parent.at("kind", default: "thesis"))
   assert("kind" not in parent or parent.kind == kind, message: "Presets cannot inherit across document kinds")
+  assert(not path.starts-with("/presets/dissertation/") or kind == "thesis",
+    message: "Dissertation presets must use kind thesis")
+  assert(not path.starts-with("/presets/journal/") or kind == "journal",
+    message: "Journal presets must use kind journal")
   let degree = raw.at("degree", default: parent.at("degree", default: none))
   assert(if kind == "journal" { degree == none } else { degree in ("bachelor", "master") },
     message: path + " must specify a thesis degree, or use kind journal without a degree")

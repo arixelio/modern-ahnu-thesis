@@ -1,5 +1,5 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "../schema.json",
   "schema-version": 1,
   "name": "Anhui Normal University Journal Article",
   "kind": "journal",
@@ -103,7 +103,7 @@
     "masthead-right-width": "90pt"
   },
   "sources": [
-    "docs/journal.md"
+    "docs/journal/README.md"
   ],
   "notes": [
     "Journal article layout based on a reference publication; not an official journal template.",

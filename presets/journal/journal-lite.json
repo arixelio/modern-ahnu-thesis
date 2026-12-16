@@ -1,8 +1,8 @@
 {
-  "$schema": "./schema.json",
+  "$schema": "../schema.json",
   "schema-version": 1,
   "name": "Journal Article (Lite)",
-  "extends": "journal",
+  "extends": "journal/journal",
   "layout": {
     "journal-header-mode": "custom",
     "journal-header-text": "安徽师范大学",
@@ -12,7 +12,9 @@
     "show-first-notes": false,
     "english-placement": "after-body"
   },
-  "sources": ["docs/journal.md"],
+  "sources": [
+    "docs/journal/README.md"
+  ],
   "notes": [
     "Inherits journal paper size, columns, typography and article content.",
     "Uses a single header rule with customizable centered text on every page, defaulting to the university name, and page numbers on the right.",

@@ -2,7 +2,7 @@
   "$schema": "../presets/schema.json",
   "schema-version": 1,
   "name": "My Master Layout",
-  "extends": "master",
+  "extends": "dissertation/master",
   "layout": {
     "margin": {
       "left": "3.2cm"
